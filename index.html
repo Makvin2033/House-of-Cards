@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Картковий будинок</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f3f1ec; --panel:#ffffff; --ink:#1d2433; --muted:#6a7282; --line:#dcd8cf;
+  --accent:#3a5bff; --accent-ink:#ffffff; --gold:#c98a00;
+  --common:#7d8696; --rare:#2f7de1; --epic:#9a45e0; --legend:#e08a1e;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151d; --panel:#1b2030; --ink:#eceff7; --muted:#99a1b3; --line:#2b3246;
+    --accent:#6f87ff; --accent-ink:#0d1020; --gold:#f0b429;
+    --common:#98a1b3; --rare:#5ea2ff; --epic:#c07bff; --legend:#ffa94d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151d; --panel:#1b2030; --ink:#eceff7; --muted:#99a1b3; --line:#2b3246;
+  --accent:#6f87ff; --accent-ink:#0d1020; --gold:#f0b429;
+  --common:#98a1b3; --rare:#5ea2ff; --epic:#c07bff; --legend:#ffa94d;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Onest,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-family:Unbounded,system-ui,sans-serif;font-weight:800;font-size:1.3rem;margin:0}
+.bank{font-family:Unbounded,system-ui,sans-serif;font-weight:600;font-size:1.3rem;color:var(--gold)}
+.bank small{display:block;font-family:Onest,sans-serif;font-size:.8rem;color:var(--muted);text-align:right}
+nav{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:600 1rem Onest,sans-serif;color:var(--muted);cursor:pointer}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tab{display:none}.tab.on{display:block}
+.click-area{text-align:center;padding:24px 0}
+#coin{width:200px;height:200px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a21a 60%,#a87000);color:#4a3200;font:800 3rem Unbounded,sans-serif;box-shadow:0 8px 0 #7a5200;transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none}
+#coin:active{transform:translateY(6px);box-shadow:0 2px 0 #7a5200}
+.stat{color:var(--muted);margin:16px 0 4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel b{display:block}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;font:600 .95rem Onest,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--panel);border:2px solid var(--r);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card .em{font-size:2.6rem;line-height:1}
+.card h3{margin:0;font-family:Unbounded,sans-serif;font-size:1rem}
+.card .rar{color:var(--r);font-weight:600;font-size:.85rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card .btn{margin-top:auto}
+.common{--r:var(--common)}.rare{--r:var(--rare)}.epic{--r:var(--epic)}.legend{--r:var(--legend)}
+.empty{color:var(--muted);padding:24px 0}
+.sub{color:var(--muted);margin:0 0 14px}
+.reset{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:28px;font:inherit}
+.float{position:fixed;pointer-events:none;font:800 1.2rem Unbounded,sans-serif;color:var(--gold);animation:up .7s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.float{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Картковий будинок</h1>
+    <div class="bank"><span id="coins">0</span> 🪙<small id="ps">0 монет/сек</small></div>
+  </header>
+  <nav role="tablist">
+    <button role="tab" data-t="click" aria-selected="true">Клікер</button>
+    <button role="tab" data-t="shop" aria-selected="false">Магазин</button>
+    <button role="tab" data-t="mine" aria-selected="false">Колекція</button>
+  </nav>
+
+  <section class="tab on" id="click">
+    <div class="click-area">
+      <button id="coin" aria-label="Клікнути">+1</button>
+      <p class="stat">За клік: <b id="cp">1</b> 🪙</p>
+    </div>
+    <div class="panel">
+      <div><b>Сила кліка</b><span class="sub" style="margin:0">Рівень <span id="cl">1</span></span></div>
+      <button class="btn" id="buyClick"></button>
+    </div>
+  </section>
+
+  <section class="tab" id="shop">
+    <p class="sub">Купуйте карти за монети. Кожна карта приносить пасивний дохід.</p>
+    <div class="grid" id="shopGrid"></div>
+  </section>
+
+  <section class="tab" id="mine">
+    <p class="sub">Покращуйте карти, щоб збільшити дохід.</p>
+    <div class="grid" id="mineGrid"></div>
+    <div class="empty" id="mineEmpty">Тут поки порожньо. Заробіть монети в клікері та купіть першу карту в магазині.</div>
+  </section>
+
+  <button class="reset" id="reset">Скинути прогрес</button>
+</div>
+
+<script>
+const CARDS = [
+  {id:'slime', name:'Слиз', em:'🟢', rar:'common', rl:'Звичайна', price:50, inc:0.5},
+  {id:'wolf', name:'Вовк', em:'🐺', rar:'common', rl:'Звичайна', price:150, inc:1.5},
+  {id:'mage', name:'Маг', em:'🧙', rar:'rare', rl:'Рідкісна', price:600, inc:6},
+  {id:'knight', name:'Лицар', em:'🛡️', rar:'rare', rl:'Рідкісна', price:1500, inc:16},
+  {id:'dragon', name:'Дракон', em:'🐉', rar:'epic', rl:'Епічна', price:8000, inc:90},
+  {id:'phoenix', name:'Фенікс', em:'🔥', rar:'legend', rl:'Легендарна', price:40000, inc:500}
+];
+const KEY = 'card-upgrader-v1';
+let S = {coins:0, clickLvl:1, cards:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e4 ? (n/1e3).toFixed(1)+'K' : (Math.floor(n*10)/10).toString();
+const clickPower = () => S.clickLvl;
+const clickCost = () => Math.floor(20 * Math.pow(1.6, S.clickLvl - 1));
+const income = c => c.inc * (S.cards[c.id] || 0);
+const perSec = () => CARDS.reduce((s,c) => s + income(c), 0);
+const upCost = c => Math.floor(c.price * 0.8 * Math.pow(1.7, (S.cards[c.id] || 1) - 1));
+
+function render(){
+  $('coins').textContent = fmt(S.coins);
+  $('ps').textContent = fmt(perSec()) + ' монет/сек';
+  $('cp').textContent = clickPower();
+  $('cl').textContent = S.clickLvl;
+  $('coin').textContent = '+' + clickPower();
+  const bc = $('buyClick'); bc.textContent = 'Покращити за ' + fmt(clickCost()) + ' 🪙'; bc.disabled = S.coins < clickCost();
+
+  $('shopGrid').innerHTML = CARDS.filter(c => !S.cards[c.id]).map(c =>
+    `<div class="card ${c.rar}"><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span>
+     <p>Дохід: ${c.inc} монет/сек</p>
+     <button class="btn" data-buy="${c.id}" ${S.coins < c.price ? 'disabled' : ''}>Купити за ${fmt(c.price)} 🪙</button></div>`
+  ).join('') || '<div class="empty">Ви зібрали всі карти!</div>';
+
+  const owned = CARDS.filter(c => S.cards[c.id]);
+  $('mineEmpty').style.display = owned.length ? 'none' : 'block';
+  $('mineGrid').innerHTML = owned.map(c =>
+    `<div class="card ${c.rar}"><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}, рівень ${S.cards[c.id]}</span>
+     <p>Дохід: ${fmt(income(c))} монет/сек</p>
+     <button class="btn" data-up="${c.id}" ${S.coins < upCost(c) ? 'disabled' : ''}>Покращити за ${fmt(upCost(c))} 🪙</button></div>`
+  ).join('');
+}
+
+$('coin').addEventListener('click', e => {
+  S.coins += clickPower();
+  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + clickPower();
+  f.style.left = (e.clientX || innerWidth/2) - 10 + 'px'; f.style.top = (e.clientY || innerHeight/2) - 20 + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+  render();
+});
+$('buyClick').addEventListener('click', () => { const c = clickCost(); if (S.coins >= c){ S.coins -= c; S.clickLvl++; save(); render(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]'), u = e.target.closest('[data-up]');
+  if (b){ const c = CARDS.find(x => x.id === b.dataset.buy); if (S.coins >= c.price){ S.coins -= c.price; S.cards[c.id] = 1; save(); render(); } }
+  if (u){ const c = CARDS.find(x => x.id === u.dataset.up), p = upCost(c); if (S.coins >= p){ S.coins -= p; S.cards[c.id]++; save(); render(); } }
+});
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === b.dataset.t));
+}));
+$('reset').addEventListener('click', () => {
+  if (confirm('Видалити весь прогрес?')){ S = {coins:0, clickLvl:1, cards:{}}; save(); render(); }
+});
+
+let last = Date.now();
+setInterval(() => {
+  const now = Date.now(), dt = (now - last) / 1000; last = now;
+  const p = perSec(); if (p > 0){ S.coins += p * dt; render(); }
+}, 250);
+setInterval(save, 5000);
+render();
+</script>
+</body>
+</html>
