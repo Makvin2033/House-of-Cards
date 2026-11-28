@@ -1,472 +1,364 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Картковий будинок</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<title>Монет-Аркада Online</title>
 <style>
-:root{
-  --bg:#f3f1ec; --panel:#ffffff; --ink:#1d2433; --muted:#6a7282; --line:#dcd8cf;
-  --accent:#3a5bff; --accent-ink:#ffffff; --gold:#c98a00; --hi:#fff6d6;
-  --common:#7d8696; --uncommon:#2e9d5b; --rare:#2f7de1; --epic:#9a45e0; --mythic:#d6336c; --legend:#e08a1e;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#12151d; --panel:#1b2030; --ink:#eceff7; --muted:#99a1b3; --line:#2b3246;
-    --accent:#6f87ff; --accent-ink:#0d1020; --gold:#f0b429; --hi:#2c2a18;
-    --common:#98a1b3; --uncommon:#4fd18b; --rare:#5ea2ff; --epic:#c07bff; --mythic:#ff6b9c; --legend:#ffa94d;
-  }
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Onest,system-ui,sans-serif;line-height:1.5}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-family:Unbounded,system-ui,sans-serif;font-weight:800;font-size:1.3rem;margin:0}
-.bank{font-family:Unbounded,system-ui,sans-serif;font-weight:600;font-size:1.3rem;color:var(--gold)}
-.bank small{display:block;font-family:Onest,sans-serif;font-size:.8rem;color:var(--muted);text-align:right}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-nav button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 .9rem Onest,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
-nav button:hover{color:var(--ink)}
-nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tab{display:none}.tab.on{display:block}
-.click-area{text-align:center;padding:24px 0}
-#coin{width:200px;height:200px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffe08a,#e0a21a 60%,#a87000);color:#4a3200;font:800 3rem Unbounded,sans-serif;box-shadow:0 8px 0 #7a5200;transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none}
-#coin:active{transform:translateY(6px);box-shadow:0 2px 0 #7a5200}
-.stat{color:var(--muted);margin:16px 0 4px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.panel b{display:block}
-.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;font:600 .95rem Onest,sans-serif;cursor:pointer;white-space:nowrap}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.card{background:var(--panel);border:2px solid var(--r);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.card .em{font-size:2.6rem;line-height:1}
-.card h3{margin:0;font-family:Unbounded,sans-serif;font-size:1rem}
-.card .rar{color:var(--r);font-weight:600;font-size:.85rem}
-.card p{margin:0;color:var(--muted);font-size:.9rem}
-.card .btn{margin-top:auto}
-.common{--r:var(--common)}.uncommon{--r:var(--uncommon)}.rare{--r:var(--rare)}.epic{--r:var(--epic)}.mythic{--r:var(--mythic)}.legend{--r:var(--legend)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .85rem Onest,sans-serif;cursor:pointer}
-.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.empty{color:var(--muted);padding:24px 0}
-.sub{color:var(--muted);margin:0 0 14px}
-.link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:24px;font:inherit}
-.float{position:fixed;pointer-events:none;font:800 1.2rem Unbounded,sans-serif;color:var(--gold);animation:up .7s ease-out forwards}
-@keyframes up{to{transform:translateY(-60px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.float{animation:none;opacity:0}}
-#auth{max-width:420px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
-#auth h1{margin-bottom:8px}
-input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:1rem Onest,sans-serif;margin:12px 0}
-.err{color:#d63b3b;min-height:1.4em;margin:0 0 8px}
-.row{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-.row .n{width:28px;color:var(--muted);font-weight:600}
-.row .u{flex:1;overflow:hidden;text-overflow:ellipsis}
-.row .c{color:var(--gold);font-weight:600}
-.row.me{background:var(--hi);border-radius:8px}
-.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-#st{font-size:.75rem;color:var(--muted)}
-.hide{display:none!important}
-.up{display:grid;grid-template-columns:1fr 210px 1fr;gap:12px;align-items:center;margin-bottom:14px}
-.upc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-.upc .em{font-size:2.2rem;line-height:1.2}
-.upc b{font-family:Unbounded,sans-serif;font-size:.95rem}
-.wheel{position:relative;width:200px;height:200px;margin:0 auto}
-.wheel svg{width:100%;height:100%}
-.wheel .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 1.6rem Unbounded,sans-serif}
-.wheel .ctr small{font:400 .75rem Onest,sans-serif;color:var(--muted)}
-.needle{transform-origin:100px 100px;transform-box:view-box;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
-.lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:360px;overflow-y:auto}
-.lbox h3{margin:0 0 8px;font-size:.95rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.tile{border:2px solid var(--r,var(--line));background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 4px;cursor:pointer;font:600 .75rem Onest,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.tile .em{font-size:1.6rem;line-height:1.2}
-.tile small{color:var(--gold)}
-.tile.sel{background:var(--hi);outline:3px solid var(--accent)}
-.res{min-height:1.6em;font-weight:600;text-align:center;margin:12px 0}
-.res.win{color:#2e9d5b}.res.lose{color:#d63b3b}
-@media (max-width:620px){.up,.lists{grid-template-columns:1fr}.lbox{max-height:280px}}
+  :root{--bg:#0c0f22;--card:#171b3a;--card2:#20264d;--line:#2c3366;--text:#eef0ff;--muted:#9aa0d0;
+    --accent:#ffcc3f;--accent2:#ff8a3f;--good:#4fe08a;--bad:#ff6b7f;--blue:#4f9bff;--purple:#b36bff;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 50% -10%,#22285c 0%,var(--bg) 60%);min-height:100vh}
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(12,15,34,.8);
+    border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  header .logo{font-weight:800;font-size:17px;white-space:nowrap}header .logo span{color:var(--accent)}
+  header .nick{font-size:12px;color:var(--muted)}
+  header .wallet{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;color:var(--accent);white-space:nowrap}
+  nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;position:sticky;top:53px;z-index:19;background:rgba(12,15,34,.65);backdrop-filter:blur(6px)}
+  nav button{flex:0 0 auto;background:var(--card);color:var(--muted);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+  nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1200;border-color:transparent;font-weight:700}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .view{display:none}.view.active{display:block}
+  h2{margin:4px 0 12px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.15s;text-align:center}
+  .gcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .gcard .ic{font-size:40px}.gcard .t{font-weight:700;margin-top:8px}.gcard .d{font-size:11px;color:var(--muted);margin-top:4px;min-height:28px}
+  .gcard .tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:999px;margin-top:8px;font-weight:700}
+  .tag.skill{background:rgba(79,224,138,.18);color:var(--good)}.tag.bet{background:rgba(255,107,127,.18);color:var(--bad)}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1200;border:none;padding:11px 16px;border-radius:11px;font-weight:700;cursor:pointer;font-size:15px}
+  .btn:disabled{background:var(--card2);color:var(--muted);cursor:not-allowed}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+  .btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+  .big{font-size:26px;font-weight:800}
+  input,select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:15px}
+  .back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;margin-bottom:10px}
+  .msg{min-height:22px;font-weight:700;margin:10px 0}.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+  .lbrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+  .lbrow.me{border-color:var(--accent);background:var(--card2)}
+  .rank{font-weight:800;width:36px;text-align:center;color:var(--muted)}
+  .rank.g{color:#ffcc3f}.rank.s{color:#cfd6ff}.rank.b{color:#ffab73}
+  .status{font-size:12px;padding:8px 12px;border-radius:10px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .shopitem{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .shopitem .ic{font-size:32px;width:44px;text-align:center}.shopitem .body{flex:1;min-width:0}.shopitem .name{font-weight:700}.shopitem .sub{font-size:12px;color:var(--muted)}
+  .board{display:grid;gap:6px;justify-content:center;margin:12px 0}
+  .cell{width:56px;height:56px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;cursor:pointer}
+  .float{position:fixed;pointer-events:none;font-weight:800;color:var(--accent);font-size:20px;animation:fl .8s ease-out forwards;z-index:60}
+  @keyframes fl{to{transform:translateY(-60px);opacity:0}}
+  .overlay{position:fixed;inset:0;background:rgba(8,10,24,.92);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:380px;width:100%}
+  .modal h2{margin:0 0 6px;text-align:center}.modal .hint{text-align:center}
+  .modal input{width:100%;margin:6px 0}
+  .pad{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:center;margin-top:12px}
+  .pad button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:22px;cursor:pointer}
+  canvas{background:var(--bg);border:1px solid var(--line);border-radius:12px;touch-action:none;max-width:100%}
+  .tabsw{display:flex;gap:6px;margin-bottom:12px}
+  .tabsw button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--muted);padding:9px;border-radius:10px;cursor:pointer}
+  .tabsw button.on{background:var(--accent);color:#1a1200;font-weight:700;border-color:transparent}
+  code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12px}
+  pre{background:var(--card2);padding:12px;border-radius:10px;overflow:auto;font-size:12px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header>
+  <div class="logo">🎮 Монет<span>-Аркада</span></div>
+  <div class="nick" id="nick"></div>
+  <div class="wallet" id="wallet">0 🪙</div>
+</header>
+<nav>
+  <button class="active" data-tab="home">🏠 Ігри</button>
+  <button data-tab="arena">⚔️ Арена</button>
+  <button data-tab="shop">🛒 Магазин</button>
+  <button data-tab="board">🏆 Рейтинг</button>
+  <button data-tab="profile">👤 Профіль</button>
+</nav>
+<main>
+  <section class="view active" id="home">
+    <h2>Ігри</h2>
+    <p class="hint">Зелені — на вміння. Червоні — азартні. Гаманець спільний на всі ігри, монети зберігаються в твоєму акаунті онлайн.</p>
+    <div class="grid" id="gamesGrid"></div>
+  </section>
 
-  <div id="auth" class="hide">
-    <h1>Картковий будинок</h1>
-    <p class="sub">Придумайте нікнейм, і ви потрапите в рейтинг гравців. Пароль не потрібен.</p>
-    <input id="nick" maxlength="16" placeholder="Нікнейм (3-16 символів)" autocomplete="off">
-    <p class="err" id="err"></p>
-    <button class="btn" id="go" style="width:100%">Почати гру</button>
-  </div>
+  <section class="view" id="play"><button class="back" id="backBtn">← До ігор</button><div id="playArea"></div></section>
 
-  <div id="app" class="hide">
-    <header>
-      <div><h1>Картковий будинок</h1><span id="st"></span></div>
-      <div class="bank"><span id="coins">0</span> 🪙<small id="ps">0 монет/сек</small></div>
-    </header>
-    <nav role="tablist">
-      <button role="tab" data-t="click" aria-selected="true">🪙 Клікер</button>
-      <button role="tab" data-t="shop" aria-selected="false">🛒 Магазин бустів</button>
-      <button role="tab" data-t="mine" aria-selected="false">🃏 Бусти</button>
-      <button role="tab" data-t="heroShop" aria-selected="false">🛡️ Магазин героїв</button>
-      <button role="tab" data-t="heroInv" aria-selected="false">🎒 Інвентар героїв</button>
-      <button role="tab" data-t="upgrade" aria-selected="false">🎡 Апгрейд</button>
-      <button role="tab" data-t="rating" aria-selected="false">🏆 Рейтинг</button>
-      <button role="tab" data-t="me" aria-selected="false">👤 Кабінет</button>
-    </nav>
+  <section class="view" id="arena">
+    <h2>⚔️ Арена</h2>
+    <p class="hint">Виклич будь-якого гравця на дуель і постав монети. Переможець забирає ставку. Суперник не мусить бути онлайн.</p>
+    <div class="status" id="arenaStatus">Завантаження гравців…</div>
+    <div id="arenaList"></div>
+    <h2 style="margin-top:20px">Останні бої</h2>
+    <div id="feedList"></div>
+  </section>
 
-    <section class="tab on" id="click">
-      <div class="click-area">
-        <button id="coin" aria-label="Клікнути">+1</button>
-        <p class="stat">За клік: <b id="cp">1</b> 🪙</p>
-      </div>
-      <div class="panel">
-        <div><b>Сила кліка</b><span class="sub" style="margin:0">Рівень <span id="cl">1</span></span></div>
-        <button class="btn" id="buyClick"></button>
-      </div>
-    </section>
+  <section class="view" id="shop">
+    <h2>🛒 Магазин</h2>
+    <p class="hint">Покращення та скіни. Скіни продаються назад за 70%.</p>
+    <div id="shopList"></div>
+  </section>
 
-    <section class="tab" id="shop">
-      <p class="sub">Магазин бустів: купуйте бусти за монети. Кожен буст приносить пасивний дохід, а кожна наступна рідкість дорожча в 5 разів.</p>
-      <div class="chips" id="chips"></div>
-      <div class="grid" id="shopGrid"></div>
-    </section>
+  <section class="view" id="board">
+    <h2>🏆 Рейтинг</h2>
+    <div class="status" id="lbStatus">Завантаження…</div>
+    <div id="lbList"></div>
+  </section>
 
-    <section class="tab" id="mine">
-      <p class="sub">Ваші бусти. Покращуйте їх, щоб збільшити дохід.</p>
-      <div class="grid" id="mineGrid"></div>
-      <div class="empty" id="mineEmpty">Тут поки порожньо. Заробіть монети в клікері та купіть перший буст у магазині бустів.</div>
-    </section>
+  <section class="view" id="profile">
+    <h2>👤 Профіль</h2>
+    <div class="panel"><div class="big" id="pNick">—</div><div class="hint" id="pStats" style="margin-top:8px"></div></div>
+    <div class="panel"><b>Поділитися грою</b><p class="hint">Просто надішли друзям посилання на цей сайт. Кожен створює свій логін і грає.</p>
+      <button class="btn sm ghost" id="copyLink">Скопіювати посилання</button></div>
+    <button class="btn ghost" id="logoutBtn">Вийти з акаунта</button>
+  </section>
+</main>
 
-    <section class="tab" id="heroShop">
-      <p class="sub">Магазин героїв: від Щура до Короля. 100 героїв у 10 рідкостях, кожна наступна рідкість дорожча в 2 рази. Герої не приносять монет, це колекція.</p>
-      <div class="chips" id="heroChips"></div>
-      <div class="grid" id="heroShopGrid"></div>
-    </section>
+<!-- AUTH -->
+<div class="overlay show" id="authOv"><div class="modal">
+  <h2>🎮 Монет-Аркада</h2>
+  <p class="hint">Створи акаунт або увійди, щоб грати й потрапити в рейтинг.</p>
+  <div class="tabsw"><button class="on" id="tLogin">Вхід</button><button id="tReg">Реєстрація</button></div>
+  <input id="au" maxlength="16" placeholder="Логін (3–16 символів)" autocomplete="username">
+  <input id="ap" type="password" maxlength="40" placeholder="Пароль" autocomplete="current-password">
+  <button class="btn" id="authGo" style="width:100%;margin-top:10px">Увійти</button>
+  <div class="msg" id="authMsg" style="text-align:center"></div>
+  <p class="hint" style="margin-top:4px;font-size:11px">Це ігровий акаунт, не використовуй важливий пароль.</p>
+</div></div>
 
-    <section class="tab" id="heroInv">
-      <p class="sub">Інвентар героїв: <b id="heroInvCount">0 з 100</b>. Ці картки не приносять монет, їх можна лише збирати.</p>
-      <div class="grid" id="heroInvGrid"></div>
-      <div class="empty" id="heroInvEmpty">Тут поки порожньо. Купіть першого героя в магазині героїв, наприклад Щура.</div>
-    </section>
+<!-- SETUP (shown if Firebase not configured) -->
+<div class="overlay" id="setupOv"><div class="modal" style="max-width:520px">
+  <h2>⚙️ Потрібне налаштування</h2>
+  <p class="hint">Щоб працювали онлайн-акаунти, рейтинг і бої, встав дані свого безкоштовного проєкту Firebase у початок файлу (змінна <code>FIREBASE_CONFIG</code>). Інструкція — у повідомленні від Claude.</p>
+</div></div>
 
-    <section class="tab" id="upgrade">
-      <p class="sub">Апгрейд героїв: поставте одного чи кількох своїх героїв проти дорожчого. Виграєте, і вам дістанеться ціль. Програєте, і поставлені герої зникнуть. Тільки віртуальні предмети, жодних справжніх грошей.</p>
-      <div class="up">
-        <div class="upc" id="upFrom"></div>
-        <div>
-          <div class="wheel">
-            <svg viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="14"/>
-              <circle id="winArc" cx="100" cy="100" r="86" fill="none" stroke="#2e9d5b" stroke-width="14" transform="rotate(-90 100 100)" stroke-dasharray="0 540.35"/>
-              <g class="needle" id="needle"><polygon points="100,2 93,22 107,22" fill="var(--gold)"/></g>
-            </svg>
-            <div class="ctr"><span id="chance">0%</span><small>шанс</small></div>
-          </div>
-        </div>
-        <div class="upc" id="upTo"></div>
-      </div>
-      <div style="text-align:center"><button class="btn" id="upGo" disabled style="padding:12px 28px;font-size:1.05rem">Апгрейд</button></div>
-      <p class="res" id="upMsg"></p>
-      <div class="lists">
-        <div class="lbox"><h3>Мої герої</h3><div class="tiles" id="upOwn"></div></div>
-        <div class="lbox"><h3>Ціль (дорожчі за поставлених)</h3><div class="tiles" id="upTarget"></div></div>
-      </div>
-    </section>
-
-    <section class="tab" id="rating">
-      <p class="sub">Топ-20 гравців за кількістю монет.</p>
-      <div class="list" id="ratingList"><div class="empty" style="padding:16px">Завантаження…</div></div>
-    </section>
-
-    <section class="tab" id="me">
-      <div class="list" style="padding:4px 16px">
-        <div class="kv"><span>Нікнейм</span><b id="meName"></b></div>
-        <div class="kv"><span>Монети</span><b id="meCoins"></b></div>
-        <div class="kv"><span>Дохід</span><b id="meInc"></b></div>
-        <div class="kv"><span>Рівень кліка</span><b id="meLvl"></b></div>
-        <div class="kv"><span>Бустів зібрано</span><b id="meCards"></b></div>
-        <div class="kv"><span>Героїв зібрано</span><b id="meHeroes"></b></div>
-        <div class="kv" style="border:0"><span>Місце в рейтингу</span><b id="mePlace">…</b></div>
-      </div>
-      <button class="link" id="logout">Вийти й видалити цей профіль</button>
-    </section>
-  </div>
-</div>
-
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const sb = supabase.createClient('https://zavdsuukprusjvcckzks.supabase.co', 'sb_publishable_00pwgVqOujvJAN2faLtOXQ_VdXfg5pg');
-const TIERS = [
-  {k:'common', rl:'Звичайна', base:5, r:0.020, cards:[['slime','Слиз','🟢'],['rat','Щур','🐀'],['bat','Кажан','🦇'],['frog','Жаба','🐸'],['wolf','Вовк','🐺']]},
-  {k:'uncommon', rl:'Незвичайна', base:25, r:0.022, cards:[['archer','Лучник','🏹'],['fox','Лис','🦊'],['bear','Ведмідь','🐻'],['snake','Змія','🐍'],['owl','Сова','🦉']]},
-  {k:'rare', rl:'Рідкісна', base:125, r:0.025, cards:[['mage','Маг','🧙'],['knight','Лицар','🛡️'],['elf','Ельф','🧝'],['vampire','Вампір','🧛'],['golem','Голем','🗿']]},
-  {k:'epic', rl:'Епічна', base:625, r:0.030, cards:[['dragon','Дракон','🐉'],['unicorn','Єдиноріг','🦄'],['griffin','Грифон','🦅'],['kraken','Кракен','🦑'],['titan','Титан','⚡']]},
-  {k:'mythic', rl:'Міфічна', base:3125, r:0.035, cards:[['demon','Демон','😈'],['angel','Ангел','😇'],['lich','Ліч','💀'],['hydra','Гідра','🐲'],['genie','Джин','🧞']]},
-  {k:'legend', rl:'Легендарна', base:15625, r:0.040, cards:[['phoenix','Фенікс','🔥'],['cthulhu','Ктулху','🌌'],['sun','Сонце','☀️'],['time','Час','⏳'],['crown','Корона богів','👑']]}
-];
-/* Налаштування балансу: змінюйте ці два числа */
-const INCOME_X = 0.01;  /* множник доходу карт (0.01 = у 100 разів менше) */
-const PRICE_X = 10;     /* множник ціни купівлі карт */
-const CLICK_X = 0.25;   /* монет за один клік на 1-му рівні сили кліка */
-/* ціна в межах рідкості росте на 20% від базової; кожна наступна рідкість у 5 разів дорожча */
-const CARDS = TIERS.flatMap(t => t.cards.map((c, i) => {
-  const base = Math.round(t.base * (1 + 0.2 * i));
-  return {id:c[0], name:c[1], em:c[2], rar:t.k, rl:t.rl, base, price:base * PRICE_X, inc:Math.round(base * t.r * INCOME_X * 10000) / 10000};
-}));
-const HTIERS = [
-  {k:'h1', rl:'Звичайна', col:'#8a93a6', cards:[['Щур','🐀'],['Жебрак','🥣'],['Селянин','🌾'],['Рибалка','🎣'],['Пастух','🐑'],['Пекар','🥖'],['Візник','🐴'],['Мельник','🌬️'],['Збирач','🧺'],['Сторож','🔔']]},
-  {k:'h2', rl:'Незвичайна', col:'#3aa86b', cards:[['Мисливець','🏹'],['Коваль','🔨'],['Торговець','💰'],['Лікар','🩺'],['Бард','🎻'],['Гонець','📜'],['Шинкар','🍺'],['Дроворуб','🪓'],['Стрілець','🎯'],['Слуга','🧹']]},
-  {k:'h3', rl:'Рідкісна', col:'#2f7de1', cards:[['Рекрут','🗡️'],['Розвідник','🔭'],['Алхімік','⚗️'],['Жрець','🙏'],['Злодій','🗝️'],['Шахтар','⛏️'],['Кухар','🍲'],['Контрабандист','🧳'],['Мисливець за головами','📌'],['Учень чарівника','🪄']]},
-  {k:'h4', rl:'Дуже рідкісна', col:'#17a2b8', cards:[['Найманець','⚔️'],['Дуелянт','🤺'],['Паладин','✨'],['Друїд','🌿'],['Некромант','☠️'],['Шаман','🪶'],['Інженер','⚙️'],['Інквізитор','🔥'],['Ніндзя','🥷'],['Пірат','🏴‍☠️']]},
-  {k:'h5', rl:'Епічна', col:'#9a45e0', cards:[['Капітан гвардії','🎖️'],['Верховний маг','🔮'],['Архієпископ','⛪'],['Мисливець на драконів','🐲'],['Вершник грифона','🦅'],['Майстер меча','🥋'],['Архімаг','🌟'],['Чорний лицар','♞'],['Королівський шпигун','🕵️'],['Володар звірів','🦁']]},
-  {k:'h6', rl:'Міфічна', col:'#d6336c', cards:[['Лицар Світла','🌅'],['Володар Тіней','🌑'],['Вогняний маг','🌋'],['Крижаний чаклун','❄️'],['Грозовий жрець','⛈️'],['Повелитель мерців','💀'],['Хранитель лісу','🌲'],['Морський лорд','🌊'],['Привид','👻'],['Демонолог','😈']]},
-  {k:'h7', rl:'Легендарна', col:'#e08a1e', cards:[['Драконоборець','🐉'],['Страж Престолу','🏰'],['Мудрець віків','📚'],['Повелитель часу','⏳'],['Безсмертний воїн','♾️'],['Воєвода','🚩'],['Верховний інквізитор','⚖️'],['Чемпіон арени','🏆'],['Пророк','👁️'],['Генерал','🪖']]},
-  {k:'h8', rl:'Божественна', col:'#c9a400', cards:[['Півбог','🔱'],['Титан','⚡'],['Ангел','😇'],['Богиня весни','🌸'],['Бог війни','🏛️'],['Бог моря','🐚'],['Богиня ночі','🌙'],['Бог сонця','☀️'],['Бог часу','🕰️'],['Бог смерті','🪦']]},
-  {k:'h9', rl:'Космічна', col:'#5b3df5', cards:[['Зоряний воїн','⭐'],['Хранитель галактики','🌌'],['Володар комет','☄️'],['Повелитель планет','🪐'],['Архітектор світів','🌍'],['Чорна діра','⚫'],['Квазар','💫'],['Вічний мандрівник','🚀'],['Творець зірок','✴️'],['Страж Всесвіту','🛸']]},
-  {k:'h10', rl:'Королівська', col:'#e03131', cards:[['Принц','🤴'],['Принцеса','👸'],['Герцог','🎩'],['Граф','🦚'],['Канцлер','📖'],['Регент','🧿'],['Королева','🌹'],['Імператор','🏛️'],['Верховний король','🦁'],['Король','👑']]}
-];
-const HERO_PRICE_X = 1;   /* множник ціни героїв */
-const HERO_STEP = 2;      /* у скільки разів кожна наступна рідкість дорожча */
-/* герої не приносять монет: це колекція. Базова ціна 50, всередині рідкості +10% за кожного наступного */
-const HEROES = HTIERS.flatMap((t, ti) => t.cards.map((c, i) => {
-  const base = Math.round(50 * Math.pow(HERO_STEP, ti) * (1 + 0.1 * i));
-  return {id:'h' + (ti * 10 + i + 1), name:c[0], em:c[1], rar:t.k, rl:t.rl, color:t.col, base,
-          price:Math.round(base * HERO_PRICE_X), inc:0};
-}));
-const ALL = CARDS.concat(HEROES);
-let shopFilter = 'all', heroFilter = 'all';
-let S = {coins:0, clickLvl:1, cards:{}}, user = null, name = '', dirty = false;
+// ============ FIREBASE CONFIG — ЗАМІНИ НА СВІЙ ============
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBHelspfB_09wGvPDjd5GqPxS0iJnWmzwQ",
+  authDomain: "dfbhuihiulgvfilhudfz.firebaseapp.com",
+  projectId: "dfbhuihiulgvfilhudfz",
+  storageBucket: "dfbhuihiulgvfilhudfz.firebasestorage.app",
+  messagingSenderId: "396021893000",
+  appId: "1:396021893000:web:28b5baaa910446d9855c3d"
+};
+// =========================================================
+let DB=null, configured=!JSON.stringify(FIREBASE_CONFIG).includes("PASTE");
+if(configured){ try{ firebase.initializeApp(FIREBASE_CONFIG); DB=firebase.firestore(); }catch(e){ configured=false; } }
+if(!configured){ document.getElementById('setupOv').classList.add('show'); document.getElementById('authOv').classList.remove('show'); }
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e4 ? (n/1e3).toFixed(1)+'K' : n < 1 ? parseFloat(n.toFixed(4)).toString() : n < 10 ? (Math.floor(n*100)/100).toString() : (Math.floor(n*10)/10).toString();
-const clickPower = () => S.clickLvl * CLICK_X;
-const clickCost = () => Math.floor(20 * Math.pow(1.6, S.clickLvl - 1));
-const income = c => c.inc * (S.cards[c.id] || 0);
-const perSec = () => CARDS.reduce((s,c) => s + income(c), 0);
-const upCost = c => Math.max(1, Math.floor(c.base * 0.8 * Math.pow(1.7, (S.cards[c.id] || 1) - 1)));
+// ============ STATE ============
+const LKEY='monet_arena_session';
+let ME=null; // username (doc id)
+let S={coins:100,nick:'',mult:1,luck:0,items:{},wins:0,losses:0,plays:0,best:100};
+const fmt=n=>{n=Math.floor(n);if(Math.abs(n)<1000)return n.toString();const u=['','K','M','B','T'];let i=0,x=Math.abs(n);while(x>=1000&&i<u.length-1){x/=1000;i++;}return (n<0?'-':'')+(Math.round(x*10)/10)+u[i];};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+function wallet(){$('wallet').textContent=fmt(S.coins)+' 🪙';}
+function floatMsg(x,y,txt,col){const f=document.createElement('div');f.className='float';f.textContent=txt;if(col)f.style.color=col;f.style.left=(x-10)+'px';f.style.top=(y-20)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),800);}
+function luckWin(base){return Math.min(0.95,base+(S.luck||0)*0.03);}
+function power(){return 1+(S.mult-1)+(S.luck||0)+Math.floor((S.wins||0)/5);}
 
-/* ---------- Вхід ---------- */
-function loadOld(){
-  try { const o = JSON.parse(localStorage.getItem('card-upgrader-v1')); if (o) return {coins:Math.floor(o.coins||0), clickLvl:o.clickLvl||1, cards:o.cards||{}}; } catch(e){}
-  return {coins:0, clickLvl:1, cards:{}};
-}
-function showAuth(){ $('auth').classList.remove('hide'); $('app').classList.add('hide'); }
-async function register(){
-  const nick = $('nick').value.trim(), err = $('err'), btn = $('go');
-  err.textContent = '';
-  if (nick.length < 3 || nick.length > 16){ err.textContent = 'Нікнейм має містити від 3 до 16 символів'; return; }
-  btn.disabled = true;
-  if (!user){
-    const {data, error} = await sb.auth.signInAnonymously();
-    if (error){ err.textContent = 'Не вдалося увійти: ' + error.message; btn.disabled = false; return; }
-    user = data.user;
-  }
-  const old = loadOld();
-  const {data, error} = await sb.from('profiles')
-    .insert({id:user.id, username:nick, coins:old.coins, click_lvl:old.clickLvl, cards:old.cards}).select().single();
-  btn.disabled = false;
-  if (error){ err.textContent = error.code === '23505' ? 'Цей нікнейм уже зайнятий, оберіть інший' : 'Помилка: ' + error.message; return; }
-  startGame(data);
-}
-async function init(){
-  try {
-    const {data:{session}} = await sb.auth.getSession();
-    if (session){
-      user = session.user;
-      const {data} = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (data){ startGame(data); return; }
+let pushTimer=null;
+function save(){ if(S.coins>(S.best||0))S.best=S.coins; wallet(); if(!DB||!ME)return;
+  clearTimeout(pushTimer); pushTimer=setTimeout(pushState,1200); }
+async function pushState(){ if(!DB||!ME)return;
+  try{ await DB.collection('players').doc(ME).set({
+    nick:S.nick,coins:Math.floor(S.coins),mult:S.mult,luck:S.luck||0,items:S.items,
+    wins:S.wins||0,losses:S.losses||0,plays:S.plays||0,best:Math.floor(S.best||0),
+    power:power(),updated:Date.now()
+  },{merge:true}); }catch(e){} }
+function add(n){S.coins+=n;save();}
+function spend(n){if(S.coins<n)return false;S.coins-=n;save();return true;}
+
+// ============ AUTH ============
+let authMode='login';
+$('tLogin').onclick=()=>{authMode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('authGo').textContent='Увійти';$('authMsg').textContent='';};
+$('tReg').onclick=()=>{authMode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('authGo').textContent='Створити акаунт';$('authMsg').textContent='';};
+async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function setAuthMsg(t,ok){$('authMsg').textContent=t;$('authMsg').className='msg '+(ok?'good':'bad');}
+$('authGo').onclick=async()=>{
+  if(!DB){setAuthMsg('Сайт ще не налаштовано',false);return;}
+  const u=$('au').value.trim().toLowerCase(), p=$('ap').value;
+  if(u.length<3){setAuthMsg('Логін мінімум 3 символи',false);return;}
+  if(p.length<3){setAuthMsg('Пароль мінімум 3 символи',false);return;}
+  if(!/^[a-z0-9_а-яіїєґ]+$/i.test(u)){setAuthMsg('Логін: лише літери, цифри, _',false);return;}
+  $('authGo').disabled=true;
+  try{
+    const ref=DB.collection('players').doc(u); const snap=await ref.get(); const hash=await sha(p);
+    if(authMode==='reg'){
+      if(snap.exists){setAuthMsg('Такий логін уже зайнятий',false);$('authGo').disabled=false;return;}
+      await ref.set({nick:$('au').value.trim().slice(0,16),pass:hash,coins:100,mult:1,luck:0,items:{},wins:0,losses:0,plays:0,best:100,power:1,created:Date.now(),updated:Date.now()});
+      loginOk(u,{nick:$('au').value.trim().slice(0,16),coins:100,mult:1,luck:0,items:{},wins:0,losses:0,plays:0,best:100},hash);
+    }else{
+      if(!snap.exists){setAuthMsg('Акаунт не знайдено',false);$('authGo').disabled=false;return;}
+      const d=snap.data();
+      if(d.pass!==hash){setAuthMsg('Невірний пароль',false);$('authGo').disabled=false;return;}
+      loginOk(u,d,hash);
     }
-  } catch(e){}
-  showAuth();
+  }catch(e){setAuthMsg('Помилка з’єднання з базою',false);$('authGo').disabled=false;}
+};
+function loginOk(u,d,token){
+  ME=u; S.nick=d.nick||u; S.coins=d.coins??100; S.mult=d.mult||1; S.luck=d.luck||0;
+  S.items=d.items||{}; S.wins=d.wins||0; S.losses=d.losses||0; S.plays=d.plays||0; S.best=d.best||S.coins;
+  try{localStorage.setItem(LKEY,JSON.stringify({u,token}));}catch(e){}
+  $('authOv').classList.remove('show'); $('nick').textContent='👤 '+S.nick; wallet();
+  startLive();
 }
-function startGame(p){
-  S = {coins:Number(p.coins), clickLvl:p.click_lvl, cards:p.cards || {}};
-  name = p.username;
-  $('auth').classList.add('hide'); $('app').classList.remove('hide');
-  render();
-  last = Date.now();
-  setInterval(tick, 250);
-  setInterval(() => save(), 10000);
-}
-
-/* ---------- Збереження ---------- */
-async function save(force){
-  if (!user || (!dirty && !force)) return;
-  dirty = false;
-  const {error} = await sb.from('profiles').update({
-    coins: Math.round(S.coins*10000)/10000, click_lvl: S.clickLvl, cards: S.cards, updated_at: new Date().toISOString()
-  }).eq('id', user.id);
-  if (error){ dirty = true; $('st').textContent = 'Не вдалося зберегти'; }
-  else $('st').textContent = 'Збережено';
-}
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-
-/* ---------- Гра ---------- */
-function render(){
-  $('coins').textContent = fmt(S.coins);
-  $('ps').textContent = fmt(perSec()) + ' монет/сек';
-  $('cp').textContent = fmt(clickPower());
-  $('cl').textContent = S.clickLvl;
-  { const t = '+' + fmt(clickPower()); $('coin').textContent = t; $('coin').style.fontSize = t.length > 5 ? '1.5rem' : ''; }
-  const bc = $('buyClick'); bc.textContent = 'Покращити за ' + fmt(clickCost()) + ' 🪙'; bc.disabled = S.coins < clickCost();
-
-  const sty = c => c.color ? ` style="--r:${c.color}"` : '';
-  const shopHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span>
-     <p>${c.inc ? 'Дохід: ' + fmt(c.inc) + ' монет/сек' : 'Колекційний герой, монет не приносить'}</p>
-     <button class="btn" data-buy="${c.id}" data-cost="${c.price}" ${S.coins < c.price ? 'disabled' : ''}>Купити за ${fmt(c.price)} 🪙</button></div>`;
-  const mineHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}, рівень ${S.cards[c.id]}</span>
-     <p>Дохід: ${fmt(income(c))} монет/сек</p>
-     <button class="btn" data-up="${c.id}" data-cost="${upCost(c)}" ${S.coins < upCost(c) ? 'disabled' : ''}>Покращити за ${fmt(upCost(c))} 🪙</button></div>`;
-  const none = '<div class="empty">Тут усе вже куплено!</div>';
-
-  $('shopGrid').innerHTML = CARDS.filter(c => !S.cards[c.id] && (shopFilter === 'all' || c.rar === shopFilter)).map(shopHtml).join('') || none;
-  const owned = CARDS.filter(c => S.cards[c.id]);
-  $('mineEmpty').style.display = owned.length ? 'none' : 'block';
-  $('mineGrid').innerHTML = owned.map(mineHtml).join('');
-
-  $('heroShopGrid').innerHTML = HEROES.filter(c => !S.cards[c.id] && (heroFilter === 'all' || c.rar === heroFilter)).map(shopHtml).join('') || none;
-  const ownedH = HEROES.filter(c => S.cards[c.id]);
-  $('heroInvEmpty').style.display = ownedH.length ? 'none' : 'block';
-  const heroHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span><p>Колекційний герой</p></div>`;
-  $('heroInvGrid').innerHTML = ownedH.map(heroHtml).join('');
-  $('heroInvCount').textContent = ownedH.length + ' з ' + HEROES.length;
-  renderUp();
-}
-/* легке оновлення: лише лічильники й стан кнопок (щоб не перемальовувати сотні карток) */
-function light(){
-  $('coins').textContent = fmt(S.coins);
-  $('ps').textContent = fmt(perSec()) + ' монет/сек';
-  $('buyClick').disabled = S.coins < clickCost();
-  document.querySelectorAll('[data-cost]').forEach(b => { b.disabled = S.coins < Number(b.dataset.cost); });
-}
-$('coin').addEventListener('click', e => {
-  S.coins += clickPower(); dirty = true;
-  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + fmt(clickPower());
-  f.style.left = (e.clientX || innerWidth/2) - 10 + 'px'; f.style.top = (e.clientY || innerHeight/2) - 20 + 'px';
-  document.body.appendChild(f); setTimeout(() => f.remove(), 700);
-  light();
-});
-$('buyClick').addEventListener('click', () => { const c = clickCost(); if (S.coins >= c){ S.coins -= c; S.clickLvl++; dirty = true; render(); } });
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-buy]'), u = e.target.closest('[data-up]');
-  if (b){ const c = ALL.find(x => x.id === b.dataset.buy); if (S.coins >= c.price){ S.coins -= c.price; S.cards[c.id] = 1; dirty = true; render(); } }
-  if (u){ const c = ALL.find(x => x.id === u.dataset.up), p = upCost(c); if (S.coins >= p){ S.coins -= p; S.cards[c.id]++; dirty = true; render(); } }
-});
-let last = Date.now();
-function tick(){
-  const now = Date.now(), dt = (now - last) / 1000; last = now;
-  const p = perSec(); if (p > 0){ S.coins += p * dt; dirty = true; light(); }
+$('logoutBtn').onclick=()=>{try{localStorage.removeItem(LKEY);}catch(e){}location.reload();};
+async function tryAutoLogin(){
+  if(!DB)return; let s=null; try{s=JSON.parse(localStorage.getItem(LKEY));}catch(e){}
+  if(!s||!s.u)return;
+  try{const snap=await DB.collection('players').doc(s.u).get();
+    if(snap.exists&&snap.data().pass===s.token){loginOk(s.u,snap.data(),s.token);}}catch(e){}
 }
 
-/* ---------- Вкладки, рейтинг, кабінет ---------- */
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === b.dataset.t));
-  if (b.dataset.t === 'rating') loadRating();
-  if (b.dataset.t === 'me') loadCabinet();
-}));
-async function loadRating(){
-  await save(true);
-  const {data, error} = await sb.from('profiles').select('id,username,coins').order('coins', {ascending:false}).limit(20);
-  if (error){ $('ratingList').innerHTML = '<div class="empty" style="padding:16px">Не вдалося завантажити рейтинг</div>'; return; }
-  $('ratingList').innerHTML = data.map((p,i) =>
-    `<div class="row ${p.id === user.id ? 'me' : ''}"><span class="n">${i+1}</span><span class="u">${esc(p.username)}</span><span class="c">${fmt(Number(p.coins))} 🪙</span></div>`
-  ).join('');
+// ============ LIVE SUBSCRIPTIONS ============
+let unsubLB=null,unsubFeed=null,unsubMe=null;
+function startLive(){
+  if(!DB)return;
+  if(unsubLB)unsubLB();
+  unsubLB=DB.collection('players').orderBy('coins','desc').limit(20).onSnapshot(s=>renderBoard(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{});
+  if(unsubFeed)unsubFeed();
+  unsubFeed=DB.collection('feed').orderBy('ts','desc').limit(15).onSnapshot(s=>renderFeed(s.docs.map(d=>d.data())),()=>{});
+  // watch my own doc so PvP results (coins changed by others) reflect live
+  if(unsubMe)unsubMe();
+  unsubMe=DB.collection('players').doc(ME).onSnapshot(snap=>{ if(!snap.exists)return; const d=snap.data();
+    // only adopt coins if it drifted a lot (someone beat us) and no local pending push
+    if(!pushTimer && typeof d.coins==='number'){ S.coins=d.coins; S.wins=d.wins||S.wins; S.losses=d.losses||S.losses; wallet(); } },()=>{});
 }
-async function loadCabinet(){
-  $('meName').textContent = name;
-  $('meCoins').textContent = fmt(S.coins) + ' 🪙';
-  $('meInc').textContent = fmt(perSec()) + ' монет/сек';
-  $('meLvl').textContent = S.clickLvl;
-  $('meCards').textContent = CARDS.filter(c => S.cards[c.id]).length + ' з ' + CARDS.length;
-  $('meHeroes').textContent = HEROES.filter(c => S.cards[c.id]).length + ' з ' + HEROES.length;
-  $('mePlace').textContent = '…';
-  await save(true);
-  const {count, error} = await sb.from('profiles').select('id', {count:'exact', head:true}).gt('coins', Math.round(S.coins*10000)/10000);
-  $('mePlace').textContent = error ? 'невідомо' : '#' + (count + 1);
-}
-$('logout').addEventListener('click', async () => {
-  if (!confirm('Профіль прив’язаний до цього браузера. Після виходу повернутись до нього не вийде. Вийти?')) return;
-  await save(true); await sb.auth.signOut(); location.reload();
-});
-$('go').addEventListener('click', register);
-$('nick').addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
-/* ---------- Апгрейд героїв ---------- */
-let upSel = new Set(), upTarget = null, upBusy = false, ang = 0;
-const heroById = id => HEROES.find(h => h.id === id);
-const upVal = () => [...upSel].reduce((sum, id) => sum + (heroById(id) ? heroById(id).price : 0), 0);
-/* шанс = 95% від відношення вартостей (5% забирає "казино"), від 1% до 90% */
-const upChance = () => (upTarget && upSel.size) ? Math.round(Math.min(90, Math.max(1, upVal() / upTarget.price * 95)) * 100) / 100 : 0;
-function renderUp(){
-  if (upBusy) return;
-  for (const id of [...upSel]) if (!S.cards[id]) upSel.delete(id);
-  const val = upVal();
-  if (upTarget && (S.cards[upTarget.id] || upTarget.price <= val)) upTarget = null;
-  const tile = (h, attr, sel) => `<button class="tile ${sel ? 'sel' : ''}" style="--r:${h.color}" ${attr}="${h.id}"><span class="em">${h.em}</span>${h.name}<small>${fmt(h.price)} 🪙</small></button>`;
-  const own = HEROES.filter(h => S.cards[h.id]);
-  const targets = HEROES.filter(h => !S.cards[h.id] && h.price > val);
-  $('upOwn').innerHTML = own.map(h => tile(h, 'data-us', upSel.has(h.id))).join('') || '<div class="empty">Немає героїв. Купіть їх у магазині героїв.</div>';
-  $('upTarget').innerHTML = targets.map(h => tile(h, 'data-ut', upTarget && upTarget.id === h.id)).join('') || '<div class="empty">Немає дорожчих героїв.</div>';
-  $('upFrom').innerHTML = upSel.size
-    ? `<div class="em">${[...upSel].slice(0, 5).map(id => heroById(id).em).join(' ')}</div><b>${upSel.size} шт.</b><span style="color:var(--gold)">${fmt(val)} 🪙</span>`
-    : '<span class="sub" style="margin:0">Виберіть своїх героїв</span>';
-  $('upTo').innerHTML = upTarget
-    ? `<div class="em">${upTarget.em}</div><b>${upTarget.name}</b><span style="color:var(--gold)">${fmt(upTarget.price)} 🪙</span>`
-    : '<span class="sub" style="margin:0">Виберіть ціль</span>';
-  const ch = upChance();
-  $('chance').textContent = ch + '%';
-  $('winArc').setAttribute('stroke-dasharray', (540.35 * ch / 100) + ' 540.35');
-  $('upGo').disabled = !ch;
-}
-document.addEventListener('click', e => {
-  if (upBusy) return;
-  const a = e.target.closest('[data-us]'), b = e.target.closest('[data-ut]');
-  if (a){ const id = a.dataset.us; if (upSel.has(id)) upSel.delete(id); else if (upSel.size < 10) upSel.add(id); renderUp(); }
-  if (b){ upTarget = heroById(b.dataset.ut); renderUp(); }
-});
-$('upGo').addEventListener('click', () => {
-  if (upBusy) return;
-  const ch = upChance(); if (!ch) return;
-  upBusy = true; $('upGo').disabled = true; $('upMsg').className = 'res'; $('upMsg').textContent = 'Крутимо…';
-  const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * 100;
-  const win = roll < ch, target = upTarget, used = [...upSel];
-  /* результат застосовується й зберігається одразу, щоб його не можна було скасувати оновленням сторінки */
-  used.forEach(id => delete S.cards[id]);
-  if (win) S.cards[target.id] = 1;
-  dirty = true; save(true);
-  const cur = ang % 360;
-  ang += 360 * 5 + (((roll * 3.6 - cur) % 360) + 360) % 360;
-  $('needle').style.transform = `rotate(${ang}deg)`;
-  setTimeout(() => {
-    $('upMsg').className = 'res ' + (win ? 'win' : 'lose');
-    $('upMsg').textContent = win ? `Успіх! Ви отримали: ${target.em} ${target.name}` : 'Невдача. Поставлені герої втрачені.';
-    upSel = new Set(); upTarget = null; upBusy = false; render();
-  }, 4300);
-});
 
-function renderChips(){
-  const mk = (list, cur, a) => [['all','Усі']].concat(list.map(t => [t.k, t.rl]))
-    .map(([k,l]) => `<button class="chip ${cur === k ? 'on' : ''}" ${a}="${k}">${l}</button>`).join('');
-  $('chips').innerHTML = mk(TIERS, shopFilter, 'data-f');
-  $('heroChips').innerHTML = mk(HTIERS, heroFilter, 'data-hf');
+// ============ NAV ============
+function show(tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(tab).classList.add('active');
+  if(tab==='shop')renderShop();if(tab==='profile')renderProfile();if(tab==='arena')loadArena();}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+$('backBtn').addEventListener('click',()=>{stopGame();show('home');});
+
+// ============ GAMES (20) ============
+let gameTimer=null,gameCleanup=null;
+function stopGame(){if(gameTimer){clearInterval(gameTimer);clearTimeout(gameTimer);gameTimer=null;}if(gameCleanup){try{gameCleanup();}catch(e){}gameCleanup=null;}}
+function openGame(g){stopGame();S.plays=(S.plays||0)+1;save();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('play').classList.add('active');
+  $('playArea').innerHTML='<h2>'+g.ic+' '+g.title+'</h2><p class="hint">'+g.hint+'</p><div id="gbody"></div>';g.run($('gbody'));}
+function betInput(d){return '<input id="bet" type="number" min="1" value="'+d+'" style="width:110px"> 🪙';}
+function getBet(){let b=Math.floor(+($('bet')||{}).value||0);return b>0?b:0;}
+const GAMES=[];const G=o=>GAMES.push(o);
+
+G({id:'click',ic:'🪙',title:'Клікер',tag:'skill',hint:'Клікай монету. Множник з магазину збільшує дохід.',run(b){b.innerHTML='<div style="text-align:center"><button id="coin" class="btn" style="width:160px;height:160px;border-radius:50%;font-size:60px">🪙</button><p class="hint">За клік: '+(1*S.mult)+' 🪙</p></div>';$('coin').onclick=e=>{const g=1*S.mult;add(g);floatMsg(e.clientX,e.clientY,'+'+g);};}});
+G({id:'flip',ic:'🤝',title:'Орел / решка',tag:'bet',hint:'Вгадай сторону. Виграш ×2.',run(b){b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+'</div><div class="row" style="margin-top:12px"><button class="btn" id="h">Орел 🦅</button><button class="btn ghost" id="t">Решка 🪙</button></div><div class="msg" id="m"></div></div>';const go=s=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const win=Math.random()<luckWin(0.5);const res=win?s:(s==='Орел'?'Решка':'Орел');if(win){add(bet*2);S.wins++;$('m').textContent='Випало '+res+'. +'+fmt(bet*2)+'!';$('m').className='msg good';}else{$('m').textContent='Випало '+res+'. −'+fmt(bet);$('m').className='msg bad';}save();};$('h').onclick=()=>go('Орел');$('t').onclick=()=>go('Решка');}});
+G({id:'dice',ic:'🎲',title:'Кості',tag:'bet',hint:'2 кості проти казино. Більша сума — ×2.',run(b){b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+'</div><div class="big" id="d" style="margin:14px 0">🎲 🎲</div><button class="btn" id="r">Кидати</button><div class="msg" id="m"></div></div>';$('r').onclick=()=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const me=rnd(6)+1+rnd(6)+1,ai=rnd(6)+1+rnd(6)+1;$('d').textContent='Ви: '+me+' | Казино: '+ai;if(me>ai){add(bet*2);S.wins++;$('m').textContent='+'+fmt(bet*2)+'!';$('m').className='msg good';}else if(me===ai){add(bet);$('m').textContent='Нічия';$('m').className='msg';}else{$('m').textContent='−'+fmt(bet);$('m').className='msg bad';}save();};}});
+G({id:'rps',ic:'✊',title:'Камінь-ножиці-папір',tag:'bet',hint:'Переможеш — ×2.',run(b){b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+'</div><div class="row" style="margin-top:12px"><button class="btn" data-h="0">✊</button><button class="btn" data-h="1">✋</button><button class="btn" data-h="2">✌️</button></div><div class="msg" id="m"></div></div>';const E=['✊','✋','✌️'];b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const me=+x.dataset.h,ai=rnd(3);let r=me===ai?0:((me-ai+3)%3===1?1:-1);if(r>0){add(bet*2);S.wins++;$('m').textContent='Ви '+E[me]+' vs '+E[ai]+' +'+fmt(bet*2)+'!';$('m').className='msg good';}else if(r===0){add(bet);$('m').textContent='Ви '+E[me]+' vs '+E[ai]+' нічия';$('m').className='msg';}else{$('m').textContent='Ви '+E[me]+' vs '+E[ai]+' −'+fmt(bet);$('m').className='msg bad';}save();});}});
+G({id:'slots',ic:'🎰',title:'Слоти',tag:'bet',hint:'3 однакових — джекпот. 2 — ×2.',run(b){b.innerHTML='<div class="panel" style="text-align:center"><div class="big" id="r" style="font-size:44px">🍒 🍋 🔔</div><div class="row" style="justify-content:center">Ставка: '+betInput(10)+'</div><button class="btn" id="s" style="margin-top:12px">Крутити</button><div class="msg" id="m"></div></div>';const SY=['🍒','🍋','🔔','⭐','💎','7️⃣'];$('s').onclick=()=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const a=rnd(6),c=rnd(6),d=rnd(6);$('r').textContent=SY[a]+' '+SY[c]+' '+SY[d];if(a===c&&c===d){const w=bet*(a===5?25:a===4?12:6);add(w);S.wins++;$('m').textContent='ДЖЕКПОТ +'+fmt(w)+'!';$('m').className='msg good';}else if(a===c||c===d||a===d){add(bet*2);$('m').textContent='Пара +'+fmt(bet*2);$('m').className='msg good';}else{$('m').textContent='−'+fmt(bet);$('m').className='msg bad';}save();};}});
+G({id:'roul',ic:'🔴',title:'Рулетка',tag:'bet',hint:'Колір ×2 або число 0–9 ×9.',run(b){b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+'</div><div class="row" style="margin-top:10px">Число 0–9: <input id="num" type="number" min="0" max="9" style="width:70px"></div><div class="row" style="margin-top:10px"><button class="btn" id="red" style="background:#ff6b7f;color:#fff">Червоне</button><button class="btn ghost" id="bl">Чорне</button></div><div class="big" id="r" style="margin-top:12px"></div><div class="msg" id="m"></div></div>';const go=col=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const n=rnd(10),isR=n%2===1,num=$('num').value;$('r').textContent='Випало: '+n+' '+(n===0?'🟢':isR?'🔴':'⚫');let w=0;if(num!==''){if(+num===n)w=bet*9;}else if(n!==0&&((col==='red'&&isR)||(col==='black'&&!isR)))w=bet*2;if(w){add(w);S.wins++;$('m').textContent='+'+fmt(w)+'!';$('m').className='msg good';}else{$('m').textContent='−'+fmt(bet);$('m').className='msg bad';}save();};$('red').onclick=()=>go('red');$('bl').onclick=()=>go('black');}});
+G({id:'bj',ic:'🃏',title:'21',tag:'bet',hint:'Ближче до 21 не перебравши. ×2.',run(b){let bet=0,me=[],dl=[],over=false;const dr=()=>rnd(10)+1,sum=a=>a.reduce((x,y)=>x+y,0);const rd=()=>{$('me').textContent='Ви: '+me.join(' + ')+' = '+sum(me);$('dl').textContent='Дилер: '+(over?dl.join(' + ')+' = '+sum(dl):dl[0]+' + ?');};b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+' <button class="btn sm" id="deal">Роздати</button></div><div id="me" style="margin-top:12px"></div><div id="dl"></div><div class="row" style="margin-top:10px"><button class="btn" id="hit" disabled>Ще</button><button class="btn ghost" id="st" disabled>Досить</button></div><div class="msg" id="m"></div></div>';const fin=()=>{over=true;while(sum(dl)<17)dl.push(dr());rd();const a=sum(me),d=sum(dl);if(a>21){$('m').textContent='Перебір −'+fmt(bet);$('m').className='msg bad';}else if(d>21||a>d){add(bet*2);S.wins++;$('m').textContent='Перемога +'+fmt(bet*2)+'!';$('m').className='msg good';}else if(a===d){add(bet);$('m').textContent='Нічия';$('m').className='msg';}else{$('m').textContent='Програш −'+fmt(bet);$('m').className='msg bad';}$('hit').disabled=$('st').disabled=true;save();};$('deal').onclick=()=>{bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}me=[dr(),dr()];dl=[dr(),dr()];over=false;$('m').textContent='';rd();$('hit').disabled=$('st').disabled=false;};$('hit').onclick=()=>{me.push(dr());rd();if(sum(me)>21)fin();};$('st').onclick=fin;}});
+G({id:'hl',ic:'🂠',title:'Більше / менше',tag:'bet',hint:'Наступна карта більша чи менша? ×2.',run(b){let bet=0,cur=rnd(13)+1;b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+' <button class="btn sm" id="deal">Карта</button></div><div class="big" id="c" style="margin:14px 0">Карта: '+cur+'</div><div class="row"><button class="btn" id="hi" disabled>Більше ⬆</button><button class="btn ghost" id="lo" disabled>Менше ⬇</button></div><div class="msg" id="m"></div></div>';$('deal').onclick=()=>{bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}cur=rnd(13)+1;$('c').textContent='Карта: '+cur;$('m').textContent='';$('hi').disabled=$('lo').disabled=false;};const go=hi=>{const nx=rnd(13)+1,ok=hi?nx>=cur:nx<=cur;$('c').textContent='Було '+cur+' → '+nx;cur=nx;if(ok){add(bet*2);S.wins++;$('m').textContent='+'+fmt(bet*2)+'!';$('m').className='msg good';}else{$('m').textContent='−'+fmt(bet);$('m').className='msg bad';}$('hi').disabled=$('lo').disabled=true;save();};$('hi').onclick=()=>go(true);$('lo').onclick=()=>go(false);}});
+G({id:'guess',ic:'🔢',title:'Вгадай число',tag:'skill',hint:'1–100 за 7 спроб.',run(b){let sec=rnd(100)+1,t=0;b.innerHTML='<div class="panel"><div class="row"><input id="g" type="number" min="1" max="100" style="width:110px"><button class="btn" id="try">Спроба</button></div><div class="msg" id="m">Число 1–100</div></div>';$('try').onclick=()=>{const v=+$('g').value;if(!v)return;t++;if(v===sec){const r=Math.max(10,120-t*15);add(r);S.wins++;$('m').textContent='Так! +'+fmt(r)+' ('+t+' спроб)';$('m').className='msg good';sec=rnd(100)+1;t=0;}else if(t>=7){$('m').textContent='Кінець. Було '+sec;$('m').className='msg bad';sec=rnd(100)+1;t=0;}else{$('m').textContent=(v<sec?'Більше ⬆':'Менше ⬇')+' ('+t+'/7)';$('m').className='msg';}save();};}});
+G({id:'mem',ic:'🧠',title:'Памʼять',tag:'skill',hint:'Знайди всі пари швидко.',run(b){const e=['🍎','🚀','🌟','🐱','🎁','⚡','🌊','🔥'];let deck=[...e,...e].sort(()=>Math.random()-.5),open=[],m=0,t0=Date.now();b.innerHTML='<div class="status" id="m">Пар: 0/8</div><div class="board" id="bd" style="grid-template-columns:repeat(4,56px)"></div>';const bd=$('bd');deck.forEach(em=>{const c=document.createElement('div');c.className='cell';c.onclick=()=>{if(c.textContent||open.length>=2||c.dataset.done)return;c.textContent=em;open.push({c,em});if(open.length===2){if(open[0].em===open[1].em){open.forEach(o=>o.c.dataset.done=1);m++;open=[];$('m').textContent='Пар: '+m+'/8';if(m===8){const s=(Date.now()-t0)/1000,r=Math.max(20,Math.floor(300-s*8));add(r);S.wins++;$('m').textContent='Готово за '+s.toFixed(1)+'с! +'+fmt(r);save();}}else setTimeout(()=>{open.forEach(o=>{if(!o.c.dataset.done)o.c.textContent='';});open=[];},700);}};bd.appendChild(c);});}});
+G({id:'react',ic:'⚡',title:'Реакція',tag:'skill',hint:'Тисни на зелене. Швидше — більше монет.',run(b){let ready=false,t0=0,w=false;b.innerHTML='<div class="panel" style="text-align:center"><div id="box" style="height:160px;border-radius:14px;background:#ff6b7f;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;cursor:pointer">Натисни «Старт»</div><button class="btn" id="s" style="margin-top:12px">Старт</button><div class="msg" id="m"></div></div>';const box=$('box');$('s').onclick=()=>{if(w)return;w=true;ready=false;box.style.background='#ff6b7f';box.textContent='Чекай…';$('m').textContent='';gameTimer=setTimeout(()=>{box.style.background='#4fe08a';box.textContent='ТИСНИ!';ready=true;t0=Date.now();},1200+rnd(2500));};box.onclick=()=>{if(!w)return;if(!ready){clearTimeout(gameTimer);w=false;box.style.background='#ff6b7f';box.textContent='Зарано!';$('m').textContent='Фальстарт';$('m').className='msg bad';return;}const ms=Date.now()-t0;w=false;ready=false;box.style.background='#20264d';box.textContent=ms+' мс';const r=Math.max(5,Math.floor(400-ms));add(r);S.wins++;$('m').textContent='+'+fmt(r);$('m').className='msg good';save();};gameCleanup=()=>clearTimeout(gameTimer);}});
+G({id:'mole',ic:'🔨',title:'Вдар крота',tag:'skill',hint:'20 секунд, +3 за кожного.',run(b){let sc=0,t=20;b.innerHTML='<div class="status">Час: <span id="t">20</span>с · Збито: <span id="s">0</span></div><div class="board" id="bd" style="grid-template-columns:repeat(3,64px)"></div>';const bd=$('bd'),cells=[];for(let i=0;i<9;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='64px';c.onclick=()=>{if(c.textContent==='🐹'){c.textContent='';sc++;$('s').textContent=sc;}};bd.appendChild(c);cells.push(c);}let a=-1;const pop=()=>{if(a>=0)cells[a].textContent='';a=rnd(9);cells[a].textContent='🐹';};gameTimer=setInterval(()=>{t--;$('t').textContent=t;pop();if(t<=0){clearInterval(gameTimer);cells.forEach(c=>c.textContent='');const r=sc*3;add(r);S.wins++;bd.insertAdjacentHTML('afterend','<div class="msg good">Збито '+sc+', +'+fmt(r)+'</div>');save();}},600);gameCleanup=()=>clearInterval(gameTimer);}});
+G({id:'snake',ic:'🐍',title:'Змійка',tag:'skill',hint:'+5 за яблуко. Стрілки/свайпи.',run(b){b.innerHTML='<div class="status">Рахунок: <span id="sc">0</span></div><canvas id="cv" width="300" height="300"></canvas><div class="pad"><div></div><button data-d="U">⬆</button><div></div><button data-d="L">⬅</button><button data-d="D">⬇</button><button data-d="R">➡</button></div>';const cv=$('cv'),ctx=cv.getContext('2d'),N=15,SZ=20;let sn=[{x:7,y:7}],dir={x:1,y:0},food={x:4,y:4},sc=0,dead=false;const place=()=>food={x:rnd(N),y:rnd(N)};const sd=d=>{if(d==='U'&&dir.y===0)dir={x:0,y:-1};if(d==='D'&&dir.y===0)dir={x:0,y:1};if(d==='L'&&dir.x===0)dir={x:-1,y:0};if(d==='R'&&dir.x===0)dir={x:1,y:0};};b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>sd(x.dataset.d));const kh=e=>{const k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(k){e.preventDefault();sd(k);}};window.addEventListener('keydown',kh);let sx,sy;cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy))sd(dx>0?'R':'L');else sd(dy>0?'D':'U');},{passive:true});gameTimer=setInterval(()=>{if(dead)return;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(s=>s.x===h.x&&s.y===h.y)){dead=true;clearInterval(gameTimer);const r=sc*5;add(r);S.wins++;b.insertAdjacentHTML('beforeend','<div class="msg bad">Кінець. Рахунок '+sc+', +'+fmt(r)+'</div>');save();return;}sn.unshift(h);if(h.x===food.x&&h.y===food.y){sc++;$('sc').textContent=sc;place();}else sn.pop();ctx.fillStyle='#0c0f22';ctx.fillRect(0,0,300,300);ctx.fillStyle='#ff6b7f';ctx.fillRect(food.x*SZ+2,food.y*SZ+2,SZ-4,SZ-4);ctx.fillStyle='#4fe08a';sn.forEach(s=>ctx.fillRect(s.x*SZ+1,s.y*SZ+1,SZ-2,SZ-2));},140);gameCleanup=()=>{clearInterval(gameTimer);window.removeEventListener('keydown',kh);};}});
+G({id:'mine',ic:'💣',title:'Сапер',tag:'skill',hint:'5×5, 5 мін. +80 за чистку.',run(b){const N=5,M=5;let op=0,dead=false,mines=new Set();while(mines.size<M)mines.add(rnd(N*N));const idx=(x,y)=>y*N+x,cnt=i=>{const x=i%N,y=i/N|0;let c=0;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&mines.has(idx(nx,ny)))c++;}return c;};b.innerHTML='<div class="status" id="m">Відкрий безпечні клітинки</div><div class="board" id="bd" style="grid-template-columns:repeat(5,48px)"></div>';const bd=$('bd');for(let i=0;i<N*N;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='48px';c.style.fontSize='16px';c.onclick=()=>{if(dead||c.dataset.o)return;if(mines.has(i)){c.textContent='💥';c.style.background='#ff6b7f';dead=true;$('m').textContent='Бум! Програш.';return;}c.dataset.o=1;c.style.background='#171b3a';const n=cnt(i);c.textContent=n||'';op++;if(op===N*N-M){add(80);S.wins++;$('m').textContent='Чисто! +80';save();}};bd.appendChild(c);}}});
+G({id:'simon',ic:'🎵',title:'Повтори',tag:'skill',hint:'Повтори послідовність. +10 за рівень.',run(b){const C=['#ff6b7f','#4fe08a','#4f9bff','#ffcc3f'];let seq=[],pos=0,sh=false;b.innerHTML='<div class="status" id="m">Натисни «Старт»</div><div class="board" style="grid-template-columns:repeat(2,80px)" id="bd"></div><button class="btn" id="st" style="margin-top:10px">Старт</button>';const bd=$('bd'),cells=[];for(let i=0;i<4;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='80px';c.style.background=C[i];c.style.opacity=.5;c.onclick=()=>{if(sh)return;fl(i);if(seq[pos]===i){pos++;if(pos===seq.length){add(10);S.wins++;$('m').textContent='Вірно! +10';save();setTimeout(nx,700);}}else{$('m').textContent='Помилка! Рівнів: '+seq.length;seq=[];}};bd.appendChild(c);cells.push(c);}const fl=i=>{cells[i].style.opacity=1;setTimeout(()=>cells[i].style.opacity=.5,300);};const play=async()=>{sh=true;for(const i of seq){await new Promise(r=>setTimeout(r,500));fl(i);await new Promise(r=>setTimeout(r,350));}sh=false;pos=0;};const nx=()=>{seq.push(rnd(4));$('m').textContent='Рівень '+seq.length;play();};$('st').onclick=()=>{seq=[];nx();};}});
+G({id:'ttt',ic:'❌',title:'Хрестики-нулики',tag:'skill',hint:'Обіграй ПК. +50.',run(b){let bd=Array(9).fill(''),done=false;b.innerHTML='<div class="status" id="m">Ваш хід ❌</div><div class="board" style="grid-template-columns:repeat(3,64px)" id="g"></div>';const g=$('g'),cells=[];for(let i=0;i<9;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='64px';c.onclick=()=>mv(i);g.appendChild(c);cells.push(c);}const dr=()=>cells.forEach((c,i)=>c.textContent=bd[i]);const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];const win=p=>W.some(l=>l.every(i=>bd[i]===p));const emp=()=>bd.map((v,i)=>v?null:i).filter(v=>v!==null);const fb=p=>{for(const l of W){const v=l.map(i=>bd[i]);if(v.filter(x=>x===p).length===2&&v.includes(''))return l[v.indexOf('')];}return null;};const end=(t,w)=>{done=true;$('m').textContent=t;if(w){add(50);S.wins++;save();}};const mv=i=>{if(done||bd[i])return;bd[i]='❌';dr();if(win('❌')){end('Перемога! +50',true);return;}if(!emp().length){end('Нічия',false);return;}let m=fb('⭕');if(m==null)m=fb('❌');if(m==null)m=emp()[rnd(emp().length)];bd[m]='⭕';dr();if(win('⭕')){end('Ви програли',false);return;}if(!emp().length)end('Нічия',false);};dr();}});
+G({id:'2048',ic:'🔢',title:'2048',tag:'skill',hint:'Зливай плитки. 2048 → +500.',run(b){const N=4;let grid=Array(16).fill(0),sc=0,end=false;b.innerHTML='<div class="status">Рахунок: <span id="sc">0</span></div><div class="board" id="bd" style="grid-template-columns:repeat(4,60px)"></div><div class="pad"><div></div><button data-d="U">⬆</button><div></div><button data-d="L">⬅</button><button data-d="D">⬇</button><button data-d="R">➡</button></div>';const bd=$('bd'),cells=[];for(let i=0;i<16;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='60px';c.style.fontSize='18px';bd.appendChild(c);cells.push(c);}const col=v=>({0:'#20264d',2:'#2c3366',4:'#3a4488',8:'#4f9bff',16:'#5fb0ff',32:'#b36bff',64:'#c77bff',128:'#ff8a3f',256:'#ffa64f',512:'#ffcc3f',1024:'#ffd95f',2048:'#4fe08a'}[v]||'#4fe08a');const draw=()=>{cells.forEach((c,i)=>{c.textContent=grid[i]||'';c.style.background=col(grid[i]);});$('sc').textContent=sc;};const sp=()=>{const e=grid.map((v,i)=>v?null:i).filter(v=>v!==null);if(e.length)grid[e[rnd(e.length)]]=Math.random()<.9?2:4;};const line=a=>{let f=a.filter(v=>v);for(let i=0;i<f.length-1;i++)if(f[i]===f[i+1]){f[i]*=2;sc+=f[i];if(f[i]===2048&&!end){end=true;add(500);S.wins++;setTimeout(()=>alert('2048! +500'),50);}f.splice(i+1,1);}while(f.length<N)f.push(0);return f;};const can=()=>{for(let i=0;i<N;i++)for(let j=0;j<N;j++){const v=grid[i*N+j];if(!v)return true;if(j<N-1&&grid[i*N+j+1]===v)return true;if(i<N-1&&grid[(i+1)*N+j]===v)return true;}return false;};const mv=d=>{if(end)return;const old=grid.join();let g2=grid.slice();const get=(r,c)=>g2[r*N+c],set=(r,c,v)=>g2[r*N+c]=v;for(let i=0;i<N;i++){let arr=[];for(let j=0;j<N;j++)arr.push(d==='L'?get(i,j):d==='R'?get(i,N-1-j):d==='U'?get(j,i):get(N-1-j,i));arr=line(arr);for(let j=0;j<N;j++){const v=arr[j];if(d==='L')set(i,j,v);else if(d==='R')set(i,N-1-j,v);else if(d==='U')set(j,i,v);else set(N-1-j,i,v);}}grid=g2;if(grid.join()!==old)sp();draw();if(!grid.includes(0)&&!can()){const r=Math.floor(sc/10);add(r);S.wins++;b.insertAdjacentHTML('beforeend','<div class="msg bad">Кінець. +'+fmt(r)+'</div>');end=true;save();}};b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>mv(x.dataset.d));const kh=e=>{const k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(k){e.preventDefault();mv(k);}};window.addEventListener('keydown',kh);gameCleanup=()=>window.removeEventListener('keydown',kh);sp();sp();draw();}});
+G({id:'math',ic:'➗',title:'Математика',tag:'skill',hint:'30 секунд, +4 за відповідь.',run(b){let sc=0,t=30,a,c,op;b.innerHTML='<div class="status">Час: <span id="t">30</span>с · Вірних: <span id="s">0</span></div><div class="panel"><div class="big" id="q"></div><div class="row"><input id="an" type="number" style="width:120px"><button class="btn" id="ok">OK</button></div><div class="msg" id="m"></div></div>';const neu=()=>{op=['+','−','×'][rnd(3)];a=rnd(op==='×'?12:50)+1;c=rnd(op==='×'?12:50)+1;if(op==='−'&&c>a){const x=a;a=c;c=x;}$('q').textContent=a+' '+op+' '+c+' = ?';$('an').value='';$('an').focus();};const res=()=>op==='+'?a+c:op==='−'?a-c:a*c;const ch=()=>{if(+$('an').value===res()){sc++;$('s').textContent=sc;}neu();};$('ok').onclick=ch;$('an').addEventListener('keydown',e=>{if(e.key==='Enter')ch();});neu();gameTimer=setInterval(()=>{t--;$('t').textContent=t;if(t<=0){clearInterval(gameTimer);const r=sc*4;add(r);S.wins++;$('m').textContent='Час! Вірних '+sc+', +'+fmt(r);$('m').className='msg good';$('ok').disabled=true;save();}},1000);gameCleanup=()=>clearInterval(gameTimer);}});
+G({id:'type',ic:'⌨️',title:'Швидкий друк',tag:'skill',hint:'25 секунд, +6 за слово.',run(b){const W=['монета','дракон','аркада','перемога','скарб','казино','рекорд','бонус','лицар','фенікс','вовк','магія','золото','щастя','гравець'];let sc=0,t=25,w;b.innerHTML='<div class="status">Час: <span id="t">25</span>с · Слів: <span id="s">0</span></div><div class="panel"><div class="big" id="w"></div><input id="in" autocomplete="off" style="width:100%;margin-top:10px"><div class="msg" id="m"></div></div>';const neu=()=>{w=W[rnd(W.length)];$('w').textContent=w;$('in').value='';$('in').focus();};$('in').addEventListener('input',()=>{if($('in').value.trim()===w){sc++;$('s').textContent=sc;neu();}});neu();gameTimer=setInterval(()=>{t--;$('t').textContent=t;if(t<=0){clearInterval(gameTimer);const r=sc*6;add(r);S.wins++;$('in').disabled=true;$('m').textContent='Час! Слів '+sc+', +'+fmt(r);$('m').className='msg good';save();}},1000);gameCleanup=()=>clearInterval(gameTimer);}});
+G({id:'aim',ic:'🎯',title:'Мішень',tag:'skill',hint:'15 секунд, +4 за влучання.',run(b){let sc=0,t=15;b.innerHTML='<div class="status">Час: <span id="t">15</span>с · Влучань: <span id="s">0</span></div><div id="f" style="position:relative;height:300px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden"></div><div class="msg" id="m"></div>';const f=$('f'),sp=()=>{f.innerHTML='';const t2=document.createElement('div');t2.textContent='🎯';t2.style.position='absolute';t2.style.fontSize='34px';t2.style.cursor='pointer';t2.style.left=rnd(Math.max(10,f.clientWidth-40))+'px';t2.style.top=rnd(260)+'px';t2.onclick=()=>{sc++;$('s').textContent=sc;sp();};f.appendChild(t2);};sp();gameTimer=setInterval(()=>{t--;$('t').textContent=t;if(t<=0){clearInterval(gameTimer);f.innerHTML='';const r=sc*4;add(r);S.wins++;$('m').textContent='Час! Влучань '+sc+', +'+fmt(r);$('m').className='msg good';save();}},1000);gameCleanup=()=>clearInterval(gameTimer);}});
+
+G({id:'crash',ic:'🚀',title:'Краш',tag:'bet',hint:'Множник росте. Встигни забрати до вибуху!',run(b){let bet=0,mult=1,crashAt=0,running=false;b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+' <button class="btn sm" id="go">Старт</button></div><div class="big" id="x" style="margin:14px 0">1.00×</div><button class="btn" id="cash" disabled>Забрати</button><div class="msg" id="m"></div></div>';$('go').onclick=()=>{if(running)return;bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}mult=1;running=true;$('m').textContent='';$('cash').disabled=false;crashAt=Math.max(1.01,0.95/(1-Math.random()));gameTimer=setInterval(()=>{mult=Math.round((mult+0.01+(mult-1)*0.04)*100)/100;$('x').textContent=mult.toFixed(2)+'×';$('x').style.color='var(--good)';if(mult>=crashAt){clearInterval(gameTimer);running=false;$('x').textContent='💥 '+crashAt.toFixed(2)+'×';$('x').style.color='var(--bad)';$('cash').disabled=true;$('m').textContent='Вибух! −'+fmt(bet);$('m').className='msg bad';save();}},100);};$('cash').onclick=()=>{if(!running)return;clearInterval(gameTimer);running=false;const w=Math.floor(bet*mult);add(w);S.wins++;$('cash').disabled=true;$('m').textContent='Забрано на '+mult.toFixed(2)+'× : +'+fmt(w);$('m').className='msg good';save();};gameCleanup=()=>clearInterval(gameTimer);}});
+G({id:'mines2',ic:'💎',title:'Міни',tag:'bet',hint:'Відкривай діаманти, множник росте. Наткнешся на міну — втратиш ставку.',run(b){let bet=0,active=false,mult=1,safe=0,mines=new Set();const N=25,M=5;b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+' <button class="btn sm" id="go">Старт</button> <button class="btn sm ghost" id="cash" disabled>Забрати</button></div><div class="big" id="x" style="margin:8px 0">×1.00</div><div class="board" id="bd" style="grid-template-columns:repeat(5,52px)"></div><div class="msg" id="m"></div></div>';const bd=$('bd'),cells=[];const pick=(i,c)=>{if(!active||c.dataset.o)return;c.dataset.o=1;if(mines.has(i)){c.textContent='💣';c.style.background='#ff6b7f';active=false;$('cash').disabled=true;cells.forEach((cc,j)=>{if(mines.has(j))cc.textContent='💣';});$('m').textContent='Міна! −'+fmt(bet);$('m').className='msg bad';save();return;}c.textContent='💎';c.style.background='#20264d';safe++;mult=Math.round((1+safe*0.45)*100)/100;$('x').textContent='×'+mult.toFixed(2);};for(let i=0;i<N;i++){const c=document.createElement('div');c.className='cell';c.style.width=c.style.height='52px';c.onclick=()=>pick(i,c);bd.appendChild(c);cells.push(c);}$('go').onclick=()=>{if(active)return;bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}active=true;mult=1;safe=0;mines=new Set();while(mines.size<M)mines.add(rnd(N));cells.forEach(c=>{c.textContent='';c.dataset.o='';c.style.background='';});$('x').textContent='×1.00';$('m').textContent='';$('cash').disabled=false;};$('cash').onclick=()=>{if(!active||safe===0)return;active=false;const w=Math.floor(bet*mult);add(w);S.wins++;$('cash').disabled=true;$('m').textContent='Забрано ×'+mult.toFixed(2)+' : +'+fmt(w);$('m').className='msg good';save();};}});
+G({id:'plinko',ic:'🎱',title:'Плінко',tag:'bet',hint:'Кидай кульку — множник залежить від кошика.',run(b){const MUL=[9,3,1.5,1,0.5,1,1.5,3,9];b.innerHTML='<div class="panel"><div class="row">Ставка: '+betInput(10)+' <button class="btn sm" id="go">Кинути</button></div><div class="big" id="r" style="margin:14px 0">🎱</div><div class="hint">Кошики: '+MUL.map(m=>'×'+m).join(' · ')+'</div><div class="msg" id="m"></div></div>';$('go').onclick=()=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}let pos=0;for(let i=0;i<8;i++)pos+=rnd(2);const mul=MUL[pos],w=Math.floor(bet*mul);if(w>0)add(w);$('r').textContent='Кошик ×'+mul;if(mul>=1){S.wins++;$('m').textContent='+'+fmt(w)+' 🪙';$('m').className='msg good';}else{$('m').textContent='Мало: +'+fmt(w)+' (−'+fmt(bet-w)+')';$('m').className='msg bad';}save();};}});
+G({id:'wheel',ic:'🎡',title:'Колесо фортуни',tag:'bet',hint:'Крути колесо — множник від ×0 до ×10.',run(b){const SEG=[0,1,2,0,5,1,10,0,2,1,3,0];b.innerHTML='<div class="panel" style="text-align:center"><div class="big" id="r" style="font-size:40px">🎡</div><div class="row" style="justify-content:center">Ставка: '+betInput(10)+'</div><button class="btn" id="go" style="margin-top:12px">Крутити</button><div class="msg" id="m"></div></div>';$('go').onclick=()=>{const bet=getBet();if(bet<1||!spend(bet)){$('m').textContent='Мало монет';$('m').className='msg bad';return;}const mul=SEG[rnd(SEG.length)],w=bet*mul;if(w>0)add(w);$('r').textContent='×'+mul;if(mul>=1){S.wins++;$('m').textContent='+'+fmt(w)+' 🪙!';$('m').className='msg good';}else{$('m').textContent='×0 — програш −'+fmt(bet);$('m').className='msg bad';}save();};}});
+G({id:'quiz',ic:'❓',title:'Вікторина',tag:'skill',hint:'+15 за кожну правильну відповідь.',run(b){const Q=[{q:'Столиця України?',a:['Київ','Львів','Одеса','Харків'],c:0},{q:'Скільки днів у тижні?',a:['5','6','7','8'],c:2},{q:'2 × 8 = ?',a:['10','14','16','18'],c:2},{q:'Найближча до Сонця планета?',a:['Венера','Меркурій','Марс','Земля'],c:1},{q:'Скільки ніг у павука?',a:['6','8','10','12'],c:1},{q:'Колір неба вдень?',a:['Зелений','Синій','Червоний','Жовтий'],c:1},{q:'Найбільший океан?',a:['Атлантичний','Індійський','Тихий','Пн. Льодовитий'],c:2},{q:'Скільки хвилин у годині?',a:['30','45','60','100'],c:2},{q:'Хто написав «Кобзар»?',a:['Франко','Шевченко','Українка','Гоголь'],c:1},{q:'H2O — це?',a:['Сіль','Вода','Повітря','Цукор'],c:1}].sort(()=>Math.random()-.5);let i=0,sc=0;b.innerHTML='<div class="panel"><div id="qbody"></div><div class="msg" id="m"></div></div>';const show=()=>{const it=Q[i%Q.length];const qb=$('qbody');qb.innerHTML='<div class="big" style="font-size:18px"></div>';qb.firstChild.textContent=it.q;it.a.forEach((x,j)=>{const btn=document.createElement('button');btn.className='btn ghost';btn.style.cssText='display:block;width:100%;margin-top:8px;text-align:left';btn.textContent=x;btn.onclick=()=>{if(j===it.c){sc++;add(15);S.wins++;$('m').textContent='Вірно! +15 (всього '+sc+')';$('m').className='msg good';}else{$('m').textContent='Ні. Правильно: '+it.a[it.c];$('m').className='msg bad';}save();i++;setTimeout(show,900);};qb.appendChild(btn);});};show();}});
+
+function renderGames(){const g=$('gamesGrid');g.innerHTML='';GAMES.forEach(game=>{const c=document.createElement('div');c.className='gcard';c.innerHTML='<div class="ic">'+game.ic+'</div><div class="t"></div><div class="d"></div><span class="tag '+game.tag+'">'+(game.tag==='skill'?'вміння':'ставка')+'</span>';c.querySelector('.t').textContent=game.title;c.querySelector('.d').textContent=game.hint;c.onclick=()=>openGame(game);g.appendChild(c);});}
+
+// ============ SHOP ============
+const SHOP=[
+  {id:'mult',ic:'✖️',name:'Множник кліка',desc:'+1 до монет за клік',price:()=>200*S.mult,type:'upgrade'},
+  {id:'luck',ic:'🍀',name:'Талісман удачі',desc:'+3% шансу в азартних (та силу в Арені)',price:()=>500*((S.luck||0)+1),type:'upgrade',max:5},
+  {id:'skin_crown',ic:'👑',name:'Скін: Корона',desc:'Колекційний',price:()=>1000,type:'item'},
+  {id:'skin_dragon',ic:'🐉',name:'Скін: Дракон',desc:'Колекційний',price:()=>1500,type:'item'},
+  {id:'skin_ufo',ic:'🛸',name:'Скін: НЛО',desc:'Колекційний',price:()=>2500,type:'item'},
+  {id:'skin_diamond',ic:'💎',name:'Скін: Діамант',desc:'Колекційний',price:()=>5000,type:'item'},
+];
+function renderShop(){const w=$('shopList');w.innerHTML='';SHOP.forEach(it=>{const el=document.createElement('div');el.className='shopitem';const price=it.price(),owned=S.items[it.id]||0;let right='';if(it.type==='upgrade'){const lvl=it.id==='mult'?S.mult:(S.luck||0),mx=it.max&&lvl>=it.max;right='<button class="btn sm" '+(mx?'disabled':'')+' data-buy="'+it.id+'">'+(mx?'Максимум':'Купити '+fmt(price))+'</button>';}else right='<button class="btn sm" data-buy="'+it.id+'">Купити '+fmt(price)+'</button>'+(owned>0?' <button class="btn sm ghost" data-sell="'+it.id+'">Продати '+fmt(Math.floor(price*0.7))+'</button>':'');el.innerHTML='<div class="ic">'+it.ic+'</div><div class="body"><div class="name"></div><div class="sub"></div></div><div style="text-align:right">'+(owned>0?'<div class="sub" style="color:var(--good)">у вас: '+owned+'</div>':'')+right+'</div>';el.querySelector('.name').textContent=it.name;el.querySelector('.sub').textContent=it.desc;w.appendChild(el);});w.querySelectorAll('[data-buy]').forEach(bt=>bt.onclick=()=>{const it=SHOP.find(x=>x.id===bt.dataset.buy),p=it.price();if(!spend(p)){alert('Мало монет');return;}if(it.type==='upgrade'){if(it.id==='mult')S.mult++;else S.luck=(S.luck||0)+1;}else S.items[it.id]=(S.items[it.id]||0)+1;save();renderShop();});w.querySelectorAll('[data-sell]').forEach(bt=>bt.onclick=()=>{const it=SHOP.find(x=>x.id===bt.dataset.sell);if((S.items[it.id]||0)<1)return;S.items[it.id]--;add(Math.floor(it.price()*0.7));save();renderShop();});}
+
+// ============ ARENA (PvP) ============
+let arenaPlayers=[];
+async function loadArena(){ if(!DB){$('arenaStatus').textContent='Арена недоступна (сайт не налаштовано).';return;}
+  $('arenaStatus').textContent='Оберіть суперника й ставку. Сила залежить від перемог та покращень.';
+  try{const s=await DB.collection('players').orderBy('coins','desc').limit(30).get();
+    arenaPlayers=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.id!==ME);
+    renderArena();
+  }catch(e){$('arenaStatus').textContent='Не вдалося завантажити гравців.';}
 }
-$('chips').addEventListener('click', e => {
-  const b = e.target.closest('[data-f]'); if (!b) return;
-  shopFilter = b.dataset.f; renderChips(); render();
-});
-$('heroChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-hf]'); if (!b) return;
-  heroFilter = b.dataset.hf; renderChips(); render();
-});
-renderChips();
-init();
+function renderArena(){const w=$('arenaList');w.innerHTML='';
+  if(!arenaPlayers.length){w.innerHTML='<div class="status">Поки немає інших гравців. Поділися посиланням із друзями!</div>';return;}
+  arenaPlayers.forEach(p=>{const el=document.createElement('div');el.className='lbrow';
+   const mid=document.createElement('div');mid.style.flex='1';mid.style.minWidth='0';
+   const nk=document.createElement('div');nk.style.fontWeight='700';nk.textContent=p.nick||p.id;
+   const sub=document.createElement('div');sub.style.fontSize='11px';sub.style.color='var(--muted)';sub.textContent=fmt(p.coins||0)+' 🪙 · сила '+(p.power||1)+' · перемог '+(p.wins||0);
+   mid.appendChild(nk);mid.appendChild(sub);
+   const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Виклик ⚔️';btn.onclick=()=>challenge(p);
+   el.appendChild(mid);el.appendChild(btn);w.appendChild(el);});
+}
+async function challenge(opp){
+  const stakeStr=prompt('Ставка в монетах (у вас '+fmt(S.coins)+'):','50');
+  if(stakeStr===null)return; const stake=Math.floor(+stakeStr);
+  if(!(stake>0)){alert('Невірна ставка');return;}
+  if(S.coins<stake){alert('Недостатньо монет');return;}
+  try{
+    const oppRef=DB.collection('players').doc(opp.id), meRef=DB.collection('players').doc(ME);
+    const result=await DB.runTransaction(async tx=>{
+      const oSnap=await tx.get(oppRef), mSnap=await tx.get(meRef);
+      if(!oSnap.exists||!mSnap.exists)throw'gone';
+      const o=oSnap.data(), m=mSnap.data();
+      const realStake=Math.min(stake, m.coins, o.coins);
+      if(realStake<1)throw'nostake';
+      const myP=(m.power||1)+Math.random()*10, opP=(o.power||1)+Math.random()*10;
+      const iWin=myP>=opP;
+      const myCoins=(m.coins||0)+(iWin?realStake:-realStake);
+      const opCoins=(o.coins||0)+(iWin?-realStake:realStake);
+      tx.update(meRef,{coins:myCoins,wins:(m.wins||0)+(iWin?1:0),losses:(m.losses||0)+(iWin?0:1)});
+      tx.update(oppRef,{coins:opCoins,wins:(o.wins||0)+(iWin?0:1),losses:(o.losses||0)+(iWin?1:0)});
+      const fref=DB.collection('feed').doc();
+      tx.set(fref,{ts:Date.now(),winner:iWin?S.nick:(o.nick||opp.id),loser:iWin?(o.nick||opp.id):S.nick,stake:realStake});
+      return {iWin,realStake,myCoins};
+    });
+    S.coins=result.myCoins; if(result.iWin)S.wins++;else S.losses++; wallet();
+    alert(result.iWin?('⚔️ Перемога над '+(opp.nick||opp.id)+'! +'+fmt(result.realStake)+' 🪙'):('⚔️ Поразка від '+(opp.nick||opp.id)+'. −'+fmt(result.realStake)+' 🪙'));
+    loadArena();
+  }catch(e){alert('Бій не відбувся (гравець міг вийти або змінити баланс). Спробуй ще.');}
+}
+function renderFeed(list){const w=$('feedList');w.innerHTML='';if(!list||!list.length){w.innerHTML='<div class="status">Боїв ще не було.</div>';return;}
+  list.forEach(f=>{const el=document.createElement('div');el.className='lbrow';const d=document.createElement('div');d.style.flex='1';
+   const a=document.createElement('span');a.style.color='var(--good)';a.style.fontWeight='700';a.textContent=f.winner||'?';
+   const b=document.createElement('span');b.textContent=' переміг ';
+   const c=document.createElement('span');c.style.color='var(--bad)';c.textContent=f.loser||'?';
+   const s=document.createElement('span');s.style.color='var(--accent)';s.textContent='  (+'+fmt(f.stake||0)+' 🪙)';
+   d.appendChild(a);d.appendChild(b);d.appendChild(c);d.appendChild(s);el.appendChild(d);w.appendChild(el);});
+}
+
+// ============ BOARD / PROFILE ============
+function renderBoard(arr){$('lbStatus').textContent='Топ-20 гравців за монетами. Ваш рядок виділено.';const list=$('lbList');list.innerHTML='';
+  if(!arr||!arr.length){list.innerHTML='<div class="status">Поки нікого немає.</div>';return;}
+  arr.forEach((r,i)=>{const row=document.createElement('div');row.className='lbrow'+(r.id===ME?' me':'');const rk=document.createElement('div');rk.className='rank'+(i===0?' g':i===1?' s':i===2?' b':'');rk.textContent='#'+(i+1);const mid=document.createElement('div');mid.style.flex='1';mid.style.minWidth='0';const nk=document.createElement('div');nk.style.fontWeight='700';nk.style.overflow='hidden';nk.style.textOverflow='ellipsis';nk.style.whiteSpace='nowrap';nk.textContent=r.nick||r.id;const sub=document.createElement('div');sub.style.fontSize='11px';sub.style.color='var(--muted)';sub.textContent='перемог: '+(r.wins||0)+' · поразок: '+(r.losses||0);mid.appendChild(nk);mid.appendChild(sub);const cn=document.createElement('div');cn.style.color='var(--accent)';cn.style.fontWeight='800';cn.textContent=fmt(r.coins||0)+' 🪙';row.appendChild(rk);row.appendChild(mid);row.appendChild(cn);list.appendChild(row);});}
+function renderProfile(){$('pNick').textContent=S.nick||'Гравець';const items=Object.entries(S.items).filter(([k,v])=>v>0).map(([k,v])=>{const it=SHOP.find(s=>s.id===k);return (it?it.ic:'')+'×'+v;}).join('  ')||'немає';$('pStats').innerHTML='Монет: '+fmt(S.coins)+' 🪙<br>Рекорд: '+fmt(S.best||0)+'<br>Перемог у боях: '+(S.wins||0)+' · Поразок: '+(S.losses||0)+'<br>Зіграно ігор: '+(S.plays||0)+'<br>Множник: ×'+S.mult+' · Удача: '+(S.luck||0)+'/5 · Сила: '+power()+'<br>Скіни: '+items;}
+$('copyLink').onclick=()=>{navigator.clipboard?.writeText(location.href);$('copyLink').textContent='Скопійовано ✓';setTimeout(()=>$('copyLink').textContent='Скопіювати посилання',1500);};
+
+// ============ INIT ============
+renderGames();wallet();
+if(DB){tryAutoLogin();}
+setInterval(()=>{if(ME)pushState();},8000);
+window.addEventListener('beforeunload',()=>{if(ME)pushState();});
 </script>
 </body>
 </html>
