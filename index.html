@@ -164,17 +164,21 @@ function floatMsg(x,y,txt,col){const f=document.createElement('div');f.className
 function luckWin(base){return Math.min(0.95,base+(S.luck||0)*0.03);}
 function power(){return 1+(S.mult-1)+(S.luck||0)+Math.floor((S.wins||0)/5);}
 
-let pushTimer=null;
+let pushTimer=null, flushTimer=null, pendD=0;
 function save(){ if(S.coins>(S.best||0))S.best=S.coins; wallet(); if(!DB||!ME)return;
-  clearTimeout(pushTimer); pushTimer=setTimeout(pushState,1200); }
+  clearTimeout(pushTimer); pushTimer=setTimeout(pushState,1500); }
 async function pushState(){ if(!DB||!ME)return;
   try{ await DB.collection('players').doc(ME).set({
-    nick:S.nick,coins:Math.floor(S.coins),mult:S.mult,luck:S.luck||0,items:S.items,
+    nick:S.nick,mult:S.mult,luck:S.luck||0,items:S.items,
     wins:S.wins||0,losses:S.losses||0,plays:S.plays||0,best:Math.floor(S.best||0),
     power:power(),updated:Date.now()
   },{merge:true}); }catch(e){} }
-function add(n){S.coins+=n;save();}
-function spend(n){if(S.coins<n)return false;S.coins-=n;save();return true;}
+function scheduleFlush(){ if(!DB||!ME)return; clearTimeout(flushTimer); flushTimer=setTimeout(flushDeltas,1000); }
+async function flushDeltas(){ if(!DB||!ME||!pendD)return; const d=pendD;
+  try{ await DB.collection('players').doc(ME).update({coins:firebase.firestore.FieldValue.increment(d),updated:Date.now()}); pendD-=d; }
+  catch(e){} }
+function add(n){S.coins+=n;pendD+=n;scheduleFlush();save();}
+function spend(n){if(S.coins<n)return false;S.coins-=n;pendD-=n;scheduleFlush();save();return true;}
 
 // ============ AUTH ============
 let authMode='login';
@@ -229,8 +233,7 @@ function startLive(){
   // watch my own doc so PvP results (coins changed by others) reflect live
   if(unsubMe)unsubMe();
   unsubMe=DB.collection('players').doc(ME).onSnapshot(snap=>{ if(!snap.exists)return; const d=snap.data();
-    // only adopt coins if it drifted a lot (someone beat us) and no local pending push
-    if(!pushTimer && typeof d.coins==='number'){ S.coins=d.coins; S.wins=d.wins||S.wins; S.losses=d.losses||S.losses; wallet(); } },()=>{});
+    if(typeof d.coins==='number'){ S.coins=(d.coins||0)+pendD; wallet(); } },()=>{});
 }
 
 // ============ NAV ============
@@ -316,24 +319,24 @@ async function challenge(opp){
   if(!(stake>0)){alert('Невірна ставка');return;}
   if(S.coins<stake){alert('Недостатньо монет');return;}
   try{
+    await flushDeltas();
     const oppRef=DB.collection('players').doc(opp.id), meRef=DB.collection('players').doc(ME);
     const result=await DB.runTransaction(async tx=>{
       const oSnap=await tx.get(oppRef), mSnap=await tx.get(meRef);
       if(!oSnap.exists||!mSnap.exists)throw'gone';
       const o=oSnap.data(), m=mSnap.data();
-      const realStake=Math.min(stake, m.coins, o.coins);
+      const realStake=Math.min(stake, m.coins||0, o.coins||0);
       if(realStake<1)throw'nostake';
       const myP=(m.power||1)+Math.random()*10, opP=(o.power||1)+Math.random()*10;
       const iWin=myP>=opP;
-      const myCoins=(m.coins||0)+(iWin?realStake:-realStake);
-      const opCoins=(o.coins||0)+(iWin?-realStake:realStake);
-      tx.update(meRef,{coins:myCoins,wins:(m.wins||0)+(iWin?1:0),losses:(m.losses||0)+(iWin?0:1)});
-      tx.update(oppRef,{coins:opCoins,wins:(o.wins||0)+(iWin?0:1),losses:(o.losses||0)+(iWin?1:0)});
+      const inc=firebase.firestore.FieldValue.increment;
+      tx.update(meRef,{coins:inc(iWin?realStake:-realStake)});
+      tx.update(oppRef,{coins:inc(iWin?-realStake:realStake)});
       const fref=DB.collection('feed').doc();
       tx.set(fref,{ts:Date.now(),winner:iWin?S.nick:(o.nick||opp.id),loser:iWin?(o.nick||opp.id):S.nick,stake:realStake});
-      return {iWin,realStake,myCoins};
+      return {iWin,realStake};
     });
-    S.coins=result.myCoins; if(result.iWin)S.wins++;else S.losses++; wallet();
+    S.coins+=result.iWin?result.realStake:-result.realStake; if(result.iWin)S.wins=(S.wins||0)+1;else S.losses=(S.losses||0)+1; wallet(); save();
     alert(result.iWin?('⚔️ Перемога над '+(opp.nick||opp.id)+'! +'+fmt(result.realStake)+' 🪙'):('⚔️ Поразка від '+(opp.nick||opp.id)+'. −'+fmt(result.realStake)+' 🪙'));
     loadArena();
   }catch(e){alert('Бій не відбувся (гравець міг вийти або змінити баланс). Спробуй ще.');}
@@ -357,8 +360,8 @@ $('copyLink').onclick=()=>{navigator.clipboard?.writeText(location.href);$('copy
 // ============ INIT ============
 renderGames();wallet();
 if(DB){tryAutoLogin();}
-setInterval(()=>{if(ME)pushState();},8000);
-window.addEventListener('beforeunload',()=>{if(ME)pushState();});
+setInterval(()=>{if(ME){pushState();flushDeltas();}},8000);
+window.addEventListener('beforeunload',()=>{if(ME){pushState();flushDeltas();}});
 </script>
 </body>
 </html>
