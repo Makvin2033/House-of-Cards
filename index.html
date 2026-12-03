@@ -107,6 +107,14 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
 .btn.sell{background:var(--mythic);color:#2a0612}
 .card .btn+.btn{margin-top:6px}
 @media (max-width:620px){.arow{flex-direction:column;align-items:stretch}.ar{align-items:stretch}}
+.presets{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.presets button{padding:7px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 .85rem Onest,sans-serif;cursor:pointer}
+.presets button:disabled{opacity:.4;cursor:not-allowed}
+.presets .pr-red{color:#ff6b6b;border-color:#ff6b6b}
+.presets .pr-green{color:#4fd18b;border-color:#4fd18b}
+.presets button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.presets .pr-red.on{background:#ff6b6b;color:#2a0808}
+.presets .pr-green.on{background:#4fd18b;color:#06240f}
 </style>
 </head>
 <body>
@@ -189,6 +197,7 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
         </div>
         <div class="upc" id="upTo"></div>
       </div>
+      <div class="presets" id="presets"></div>
       <div style="text-align:center"><button class="btn" id="upGo" disabled style="padding:12px 28px;font-size:1.05rem">Апгрейд</button></div>
       <p class="res" id="upMsg"></p>
       <div class="lists">
@@ -462,7 +471,18 @@ $('logout').addEventListener('click', async () => {
 $('go').addEventListener('click', submit);
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 /* ---------- Апгрейд героїв ---------- */
-let upSel = new Set(), upTarget = null, upBusy = false, ang = 0;
+let upSel = new Set(), upTarget = null, upBusy = false, ang = 0, upPreset = null;
+/* швидкий вибір цілі: xN це ціль, дорожча у N разів; N% це ціль із шансом, найближчим до N% */
+const PRESETS = [['x2','x',2], ['x4','x',4], ['x8','x',8], ['1%','p',1], ['35%','p',35], ['75%','p',75]];
+function autoTarget(){
+  const val = upVal();
+  const cands = HEROES.filter(h => !S.cards[h.id] && h.price > val).sort((a, b) => a.price - b.price);
+  if (!val || !cands.length){ upTarget = null; return; }
+  const pr = PRESETS.find(p => p[0] === upPreset);
+  if (!pr){ upTarget = cands[0]; return; }  /* без пресета: мінімальний апгрейд */
+  const want = pr[1] === 'x' ? val * pr[2] : val * 95 / pr[2];
+  upTarget = cands.reduce((best, h) => Math.abs(Math.log(h.price / want)) < Math.abs(Math.log(best.price / want)) ? h : best, cands[0]);
+}
 const heroById = id => HEROES.find(h => h.id === id);
 const upVal = () => [...upSel].reduce((sum, id) => sum + (heroById(id) ? heroById(id).price : 0), 0);
 /* шанс = 95% від відношення вартостей (5% забирає "казино"), від 1% до 90% */
@@ -472,6 +492,7 @@ function renderUp(){
   for (const id of [...upSel]) if (!S.cards[id]) upSel.delete(id);
   const val = upVal();
   if (upTarget && (S.cards[upTarget.id] || upTarget.price <= val)) upTarget = null;
+  if (!upTarget && upSel.size) autoTarget();
   const tile = (h, attr, sel) => `<button class="tile ${sel ? 'sel' : ''}" style="--r:${h.color}" ${attr}="${h.id}"><span class="em">${h.em}</span>${h.name}<small>${fmt(h.price)} 🪙</small></button>`;
   const own = HEROES.filter(h => S.cards[h.id]);
   const targets = HEROES.filter(h => !S.cards[h.id] && h.price > val);
@@ -487,12 +508,17 @@ function renderUp(){
   $('chance').textContent = ch + '%';
   $('winArc').setAttribute('stroke-dasharray', (540.35 * ch / 100) + ' 540.35');
   $('upGo').disabled = !ch;
+  $('presets').innerHTML = PRESETS.map(p => `<button class="${p[1] === 'p' ? (p[2] < 10 ? 'pr-red' : 'pr-green') : ''} ${upPreset === p[0] && upTarget ? 'on' : ''}" data-pr="${p[0]}" ${val && targets.length ? '' : 'disabled'}>${p[0]}</button>`).join('');
 }
 document.addEventListener('click', e => {
   if (upBusy) return;
-  const a = e.target.closest('[data-us]'), b = e.target.closest('[data-ut]');
-  if (a){ const id = a.dataset.us; if (upSel.has(id)) upSel.delete(id); else if (upSel.size < 10) upSel.add(id); renderUp(); }
-  if (b){ upTarget = heroById(b.dataset.ut); renderUp(); }
+  const a = e.target.closest('[data-us]'), b = e.target.closest('[data-ut]'), c = e.target.closest('[data-pr]');
+  if (a){
+    const id = a.dataset.us; if (upSel.has(id)) upSel.delete(id); else if (upSel.size < 10) upSel.add(id);
+    upTarget = null; autoTarget(); renderUp();   /* одразу показуємо мінімальний апгрейд (або обраний пресет) */
+  }
+  if (b){ upPreset = null; upTarget = heroById(b.dataset.ut); renderUp(); }
+  if (c && !c.disabled){ upPreset = c.dataset.pr; autoTarget(); renderUp(); }
 });
 $('upGo').addEventListener('click', () => {
   if (upBusy) return;
@@ -511,7 +537,7 @@ $('upGo').addEventListener('click', () => {
   setTimeout(() => {
     $('upMsg').className = 'res ' + (win ? 'win' : 'lose');
     $('upMsg').textContent = win ? `Успіх! Ви отримали: ${target.em} ${target.name}` : 'Невдача. Поставлені герої втрачені.';
-    upSel = new Set(); upTarget = null; upBusy = false; render();
+    upSel = new Set(); upTarget = null; upPreset = null; upBusy = false; render();
   }, 4300);
 });
 
