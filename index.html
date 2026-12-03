@@ -91,6 +91,22 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
 .res{min-height:1.6em;font-weight:600;text-align:center;margin:12px 0}
 .res.win{color:#2e9d5b}.res.lose{color:#d63b3b}
 @media (max-width:620px){.up,.lists{grid-template-columns:1fr}.lbox{max-height:280px}}
+.sec{margin:20px 0 8px;font-family:Unbounded,sans-serif;font-size:1rem}
+.alist{display:grid;gap:8px}
+.arow{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.arow.got{opacity:.55}
+.ai{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ai span{color:var(--muted);font-size:.85rem}
+.ai small{color:var(--muted);font-size:.75rem}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff4d6d)}
+.ar{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-weight:600;color:var(--gold);font-size:.85rem}
+.rebox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.rebox h2{font-family:Unbounded,sans-serif;margin:4px 0 8px}
+.rebox .kv{text-align:left}
+.btn.sell{background:var(--mythic);color:#2a0612}
+.card .btn+.btn{margin-top:6px}
+@media (max-width:620px){.arow{flex-direction:column;align-items:stretch}.ar{align-items:stretch}}
 </style>
 </head>
 <body>
@@ -120,6 +136,8 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
       <button role="tab" data-t="heroShop" aria-selected="false" style="--c:#9a45e0">🛡️ Магазин героїв</button>
       <button role="tab" data-t="heroInv" aria-selected="false" style="--c:#5b3df5">🎒 Інвентар героїв</button>
       <button role="tab" data-t="upgrade" aria-selected="false" style="--c:#ff4d6d">🎡 Апгрейд</button>
+      <button role="tab" data-t="ach" id="tabAch" aria-selected="false" style="--c:#82c91e;--t:#1a2b05">🏅 Досягнення</button>
+      <button role="tab" data-t="reb" aria-selected="false" style="--c:#e599f7;--t:#2e0b3d">👑 Переродження</button>
       <button role="tab" data-t="rating" aria-selected="false" style="--c:#ff8c1a;--t:#2b1600">🏆 Рейтинг</button>
       <button role="tab" data-t="me" aria-selected="false" style="--c:#3a86ff">👤 Кабінет</button>
     </nav>
@@ -183,6 +201,27 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
       </div>
     </section>
 
+    <section class="tab" id="ach">
+      <p class="sub">Збирайте набори та виконуйте завдання: за це видаються монети й корони 👑. Кожна нагорода дається один раз.</p>
+      <h3 class="sec">Набори карток</h3><div class="alist" id="setList"></div>
+      <h3 class="sec">Досягнення</h3><div class="alist" id="achList"></div>
+    </section>
+
+    <section class="tab" id="reb">
+      <div class="rebox">
+        <div style="font-size:3rem;line-height:1">👑</div>
+        <h2>Переродження</h2>
+        <p class="sub">Скиньте монети, силу кліка, бусти й героїв і отримайте корони. Кожна корона назавжди додає +2% до всіх монет з кліків і бустів. Досягнення, корони й статистика зберігаються. Корони дають герої: герой N-ї рідкості приносить N очок, кожні 5 очок це 1 корона. Зберіть усіх 100 героїв і отримаєте 110 корон!</p>
+        <div class="kv"><span>Ваші корони</span><b id="rbCrowns"></b></div>
+        <div class="kv"><span>Поточний бонус до доходу</span><b id="rbBonus"></b></div>
+        <div class="kv"><span>Корон за переродження зараз</span><b id="rbGain"></b></div>
+        <div class="kv"><span>Перероджень</span><b id="rbCount"></b></div>
+        <div class="kv"><span>Кліків усього</span><b id="rbClicks"></b></div>
+        <div class="kv" style="border:0"><span>Зароблено монет усього</span><b id="rbEarned"></b></div>
+        <button class="btn" id="rbGo" style="margin-top:14px;padding:12px 28px;font-size:1.05rem">Переродитись</button>
+      </div>
+    </section>
+
     <section class="tab" id="rating">
       <p class="sub">Топ-20 гравців за кількістю монет.</p>
       <div class="list" id="ratingList"><div class="empty" style="padding:16px">Завантаження…</div></div>
@@ -196,6 +235,8 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
         <div class="kv"><span>Рівень кліка</span><b id="meLvl"></b></div>
         <div class="kv"><span>Бустів зібрано</span><b id="meCards"></b></div>
         <div class="kv"><span>Героїв зібрано</span><b id="meHeroes"></b></div>
+        <div class="kv"><span>Корони</span><b id="meCrowns"></b></div>
+        <div class="kv"><span>Переродження</span><b id="meReb"></b></div>
         <div class="kv" style="border:0"><span>Місце в рейтингу</span><b id="mePlace">…</b></div>
       </div>
       <div class="list hide" id="linkBox" style="padding:14px 16px;margin-top:14px">
@@ -257,9 +298,15 @@ let S = {coins:0, clickLvl:1, cards:{}}, user = null, name = '', dirty = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e4 ? (n/1e3).toFixed(1)+'K' : n < 1 ? parseFloat(n.toFixed(4)).toString() : n < 10 ? (Math.floor(n*100)/100).toString() : (Math.floor(n*10)/10).toString();
-const clickPower = () => S.clickLvl * CLICK_X;
+/* ---- мета-дані профілю (корони, статистика, отримані нагороди) зберігаються в S.cards._meta ---- */
+const META0 = () => ({crowns:0, rebirths:0, clicks:0, earned:0, upWins:0, upLoss:0, sold:0, claimed:{}});
+function meta(){ if (!S.cards._meta) S.cards._meta = META0(); return S.cards._meta; }
+const mult = () => 1 + 0.02 * meta().crowns;     /* +2% до доходу за кожну корону */
+const sellVal = c => Math.floor(c.price * 0.5);   /* продаж за половину ціни */
+const psText = () => fmt(perSec()) + ' монет/сек' + (meta().crowns ? ' · 👑 +' + Math.round(meta().crowns * 2) + '%' : '');
+const clickPower = () => S.clickLvl * CLICK_X * mult();
 const clickCost = () => Math.floor(20 * Math.pow(1.6, S.clickLvl - 1));
-const income = c => c.inc * (S.cards[c.id] || 0);
+const income = c => c.inc * (S.cards[c.id] || 0) * mult();
 const perSec = () => CARDS.reduce((s,c) => s + income(c), 0);
 const upCost = c => Math.max(1, Math.floor(c.base * 0.8 * Math.pow(1.7, (S.cards[c.id] || 1) - 1)));
 
@@ -339,6 +386,7 @@ async function init(){
 }
 function startGame(p){
   S = {coins:Number(p.coins), clickLvl:p.click_lvl, cards:p.cards || {}};
+  S.cards._meta = Object.assign(META0(), S.cards._meta || {});
   name = p.username;
   $('auth').classList.add('hide'); $('app').classList.remove('hide');
   render();
@@ -362,7 +410,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 /* ---------- Гра ---------- */
 function render(){
   $('coins').textContent = fmt(S.coins);
-  $('ps').textContent = fmt(perSec()) + ' монет/сек';
+  $('ps').textContent = psText();
   $('cp').textContent = fmt(clickPower());
   $('cl').textContent = S.clickLvl;
   { const t = '+' + fmt(clickPower()); $('coin').textContent = t; $('coin').style.fontSize = t.length > 5 ? '1.5rem' : ''; }
@@ -370,12 +418,13 @@ function render(){
 
   const sty = c => c.color ? ` style="--r:${c.color}"` : '';
   const shopHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span>
-     <p>${c.inc ? 'Дохід: ' + fmt(c.inc) + ' монет/сек' : 'Колекційний герой, монет не приносить'}</p>
+     <p>${c.inc ? 'Дохід: ' + fmt(c.inc * mult()) + ' монет/сек' : 'Колекційний герой, монет не приносить'}</p>
      <button class="btn" data-buy="${c.id}" data-cost="${c.price}" ${S.coins < c.price ? 'disabled' : ''}>Купити за ${fmt(c.price)} 🪙</button></div>`;
   const mineHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}, рівень ${S.cards[c.id]}</span>
      <p>Дохід: ${fmt(income(c))} монет/сек</p>
-     <button class="btn" data-up="${c.id}" data-cost="${upCost(c)}" ${S.coins < upCost(c) ? 'disabled' : ''}>Покращити за ${fmt(upCost(c))} 🪙</button></div>`;
-  const none = '<div class="empty">Тут усе вже куплено!</div>';
+     <button class="btn" data-up="${c.id}" data-cost="${upCost(c)}" ${S.coins < upCost(c) ? 'disabled' : ''}>Покращити за ${fmt(upCost(c))} 🪙</button>
+     <button class="btn sell" data-sell="${c.id}">Продати за ${fmt(sellVal(c))} 🪙</button></div>`;
+  const none = '<div class="empty">Тут усе вже куплено! Загляньте у вкладку «Переродження» 👑</div>';
 
   $('shopGrid').innerHTML = CARDS.filter(c => !S.cards[c.id] && (shopFilter === 'all' || c.rar === shopFilter)).map(shopHtml).join('') || none;
   const owned = CARDS.filter(c => S.cards[c.id]);
@@ -385,20 +434,23 @@ function render(){
   $('heroShopGrid').innerHTML = HEROES.filter(c => !S.cards[c.id] && (heroFilter === 'all' || c.rar === heroFilter)).map(shopHtml).join('') || none;
   const ownedH = HEROES.filter(c => S.cards[c.id]);
   $('heroInvEmpty').style.display = ownedH.length ? 'none' : 'block';
-  const heroHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span><p>Колекційний герой</p></div>`;
+  const heroHtml = c => `<div class="card ${c.rar}"${sty(c)}><div class="em">${c.em}</div><h3>${c.name}</h3><span class="rar">${c.rl}</span><p>Колекційний герой</p><button class="btn sell" data-sell="${c.id}">Продати за ${fmt(sellVal(c))} 🪙</button></div>`;
   $('heroInvGrid').innerHTML = ownedH.map(heroHtml).join('');
   $('heroInvCount').textContent = ownedH.length + ' з ' + HEROES.length;
   renderUp();
+  renderAch();
+  renderReb();
 }
 /* легке оновлення: лише лічильники й стан кнопок (щоб не перемальовувати сотні карток) */
 function light(){
   $('coins').textContent = fmt(S.coins);
-  $('ps').textContent = fmt(perSec()) + ' монет/сек';
+  $('ps').textContent = psText();
   $('buyClick').disabled = S.coins < clickCost();
   document.querySelectorAll('[data-cost]').forEach(b => { b.disabled = S.coins < Number(b.dataset.cost); });
+  updateBadge();
 }
 $('coin').addEventListener('click', e => {
-  S.coins += clickPower(); dirty = true;
+  S.coins += clickPower(); { const m = meta(); m.clicks++; m.earned += clickPower(); } dirty = true;
   const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + fmt(clickPower());
   f.style.left = (e.clientX || innerWidth/2) - 10 + 'px'; f.style.top = (e.clientY || innerHeight/2) - 20 + 'px';
   document.body.appendChild(f); setTimeout(() => f.remove(), 700);
@@ -413,7 +465,7 @@ document.addEventListener('click', e => {
 let last = Date.now();
 function tick(){
   const now = Date.now(), dt = (now - last) / 1000; last = now;
-  const p = perSec(); if (p > 0){ S.coins += p * dt; dirty = true; light(); }
+  const p = perSec(); if (p > 0){ S.coins += p * dt; meta().earned += p * dt; dirty = true; light(); }
 }
 
 /* ---------- Вкладки, рейтинг, кабінет ---------- */
@@ -422,13 +474,16 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === b.dataset.t));
   if (b.dataset.t === 'rating') loadRating();
   if (b.dataset.t === 'me') loadCabinet();
+  if (b.dataset.t === 'ach') renderAch();
+  if (b.dataset.t === 'reb') renderReb();
 }));
 async function loadRating(){
   await save(true);
-  const {data, error} = await sb.from('profiles').select('id,username,coins').order('coins', {ascending:false}).limit(20);
+  let {data, error} = await sb.from('profiles').select('id,username,coins,crowns:cards->_meta->>crowns').order('coins', {ascending:false}).limit(20);
+  if (error) ({data, error} = await sb.from('profiles').select('id,username,coins').order('coins', {ascending:false}).limit(20));
   if (error){ $('ratingList').innerHTML = '<div class="empty" style="padding:16px">Не вдалося завантажити рейтинг</div>'; return; }
   $('ratingList').innerHTML = data.map((p,i) =>
-    `<div class="row ${p.id === user.id ? 'me' : ''}"><span class="n">${i+1}</span><span class="u">${esc(p.username)}</span><span class="c">${fmt(Number(p.coins))} 🪙</span></div>`
+    `<div class="row ${p.id === user.id ? 'me' : ''}"><span class="n">${i+1}</span><span class="u">${esc(p.username)}</span><span class="c">${Number(p.crowns) ? '👑' + Number(p.crowns) + ' ' : ''}${fmt(Number(p.coins))} 🪙</span></div>`
   ).join('');
 }
 async function loadCabinet(){
@@ -440,6 +495,8 @@ async function loadCabinet(){
   $('meLvl').textContent = S.clickLvl;
   $('meCards').textContent = CARDS.filter(c => S.cards[c.id]).length + ' з ' + CARDS.length;
   $('meHeroes').textContent = HEROES.filter(c => S.cards[c.id]).length + ' з ' + HEROES.length;
+  $('meCrowns').textContent = meta().crowns + ' 👑';
+  $('meReb').textContent = meta().rebirths;
   $('mePlace').textContent = '…';
   await save(true);
   const {count, error} = await sb.from('profiles').select('id', {count:'exact', head:true}).gt('coins', Math.round(S.coins*10000)/10000);
@@ -508,6 +565,7 @@ $('upGo').addEventListener('click', () => {
   upBusy = true; $('upGo').disabled = true; $('upMsg').className = 'res'; $('upMsg').textContent = 'Крутимо…';
   const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * 100;
   const win = roll < ch, target = upTarget, used = [...upSel];
+  if (win) meta().upWins++; else meta().upLoss++;
   /* результат застосовується й зберігається одразу, щоб його не можна було скасувати оновленням сторінки */
   used.forEach(id => delete S.cards[id]);
   if (win) S.cards[target.id] = 1;
@@ -520,6 +578,85 @@ $('upGo').addEventListener('click', () => {
     $('upMsg').textContent = win ? `Успіх! Ви отримали: ${target.em} ${target.name}` : 'Невдача. Поставлені герої втрачені.';
     upSel = new Set(); upTarget = null; upBusy = false; render();
   }, 4300);
+});
+
+/* ---------- Набори, досягнення, переродження, продаж ---------- */
+const mkSet = (id, name, list, what) => ({id, name, d:'Зберіть усі ' + list.length + ' ' + what + ' цієї рідкості', max:list.length,
+  cur:() => list.filter(c => S.cards[c.id]).length, coins:Math.round(list.reduce((sum, c) => sum + c.price, 0) * 0.25)});
+const SETS = TIERS.map(t => mkSet('sb_' + t.k, 'Бусти: ' + t.rl, CARDS.filter(c => c.rar === t.k), 'бустів'))
+  .concat(HTIERS.map(t => mkSet('sh_' + t.k, 'Герої: ' + t.rl, HEROES.filter(c => c.rar === t.k), 'героїв')));
+const heroesOwned = () => HEROES.filter(h => S.cards[h.id]).length;
+const ACH = [
+  {id:'c100', name:'Розминка', d:'Зробіть 100 кліків', max:100, cur:() => meta().clicks, coins:10},
+  {id:'c1k', name:'Палець у формі', d:'Зробіть 1 000 кліків', max:1000, cur:() => meta().clicks, coins:100},
+  {id:'c10k', name:'Клікер-майстер', d:'Зробіть 10 000 кліків', max:10000, cur:() => meta().clicks, coins:1000},
+  {id:'e1k', name:'Перша тисяча', d:'Заробіть 1 000 монет', max:1000, cur:() => meta().earned, coins:50},
+  {id:'e100k', name:'Сто тисяч', d:'Заробіть 100 000 монет', max:100000, cur:() => meta().earned, coins:2000},
+  {id:'e10m', name:'Мільйонер', d:'Заробіть 10 000 000 монет', max:10000000, cur:() => meta().earned, crowns:3},
+  {id:'lv10', name:'Міцний палець', d:'Сила кліка 10', max:10, cur:() => S.clickLvl, coins:100},
+  {id:'lv25', name:'Кулак дракона', d:'Сила кліка 25', max:25, cur:() => S.clickLvl, coins:5000},
+  {id:'ball', name:'Господар бустів', d:'Зберіть усі бусти', max:CARDS.length, cur:() => CARDS.filter(c => S.cards[c.id]).length, coins:2000, crowns:1},
+  {id:'h10', name:'Колекціонер', d:'Зберіть 10 героїв', max:10, cur:heroesOwned, coins:200},
+  {id:'h50', name:'Збирач легенд', d:'Зберіть 50 героїв', max:50, cur:heroesOwned, coins:5000},
+  {id:'h100', name:'Від Щура до Короля', d:'Зберіть усіх 100 героїв', max:100, cur:heroesOwned, coins:50000, crowns:10},
+  {id:'u1', name:'Азарт', d:'Виграйте апгрейд', max:1, cur:() => meta().upWins, coins:50},
+  {id:'u10', name:'Везунчик', d:'Виграйте 10 апгрейдів', max:10, cur:() => meta().upWins, coins:1000},
+  {id:'u50', name:'Король колеса', d:'Виграйте 50 апгрейдів', max:50, cur:() => meta().upWins, crowns:3},
+  {id:'s1', name:'Торговець', d:'Продайте картку', max:1, cur:() => meta().sold, coins:20},
+  {id:'r1', name:'Нове життя', d:'Здійсніть переродження', max:1, cur:() => meta().rebirths, crowns:2},
+  {id:'r5', name:'Безсмертний', d:'Здійсніть 5 перероджень', max:5, cur:() => meta().rebirths, crowns:10}
+];
+const ITEMS = SETS.concat(ACH);
+function achRow(it){
+  const cur = Math.min(it.cur(), it.max), ok = cur >= it.max, got = meta().claimed[it.id];
+  const reward = [it.coins ? fmt(it.coins) + ' 🪙' : '', it.crowns ? it.crowns + ' 👑' : ''].filter(Boolean).join(' + ');
+  return `<div class="arow ${got ? 'got' : ''}"><div class="ai"><b>${it.name}</b><span>${it.d}</span>
+    <div class="bar"><i style="width:${cur / it.max * 100}%"></i></div><small>${fmt(cur)} / ${fmt(it.max)}</small></div>
+    <div class="ar"><span>${reward}</span><button class="btn" data-claim="${it.id}" ${ok && !got ? '' : 'disabled'}>${got ? '✓ Отримано' : 'Забрати'}</button></div></div>`;
+}
+function renderAch(){
+  $('setList').innerHTML = SETS.map(achRow).join('');
+  $('achList').innerHTML = ACH.map(achRow).join('');
+  updateBadge();
+}
+function updateBadge(){
+  const n = ITEMS.filter(it => it.cur() >= it.max && !meta().claimed[it.id]).length;
+  const t = '🏅 Досягнення' + (n ? ' (' + n + ')' : '');
+  if ($('tabAch').textContent !== t) $('tabAch').textContent = t;
+}
+const tierNo = h => parseInt(h.rar.slice(1), 10);
+const crownsGain = () => Math.floor(HEROES.reduce((sum, h) => sum + (S.cards[h.id] ? tierNo(h) : 0), 0) / 5);
+function renderReb(){
+  const m = meta(), g = crownsGain();
+  $('rbCrowns').textContent = m.crowns + ' 👑';
+  $('rbBonus').textContent = '+' + Math.round(m.crowns * 2) + '%';
+  $('rbGain').textContent = g + ' 👑 (бонус стане +' + Math.round((m.crowns + g) * 2) + '%)';
+  $('rbCount').textContent = m.rebirths;
+  $('rbClicks').textContent = fmt(m.clicks);
+  $('rbEarned').textContent = fmt(m.earned);
+  $('rbGo').disabled = g < 1;
+}
+$('rbGo').addEventListener('click', () => {
+  const g = crownsGain(); if (g < 1 || upBusy) return;
+  if (!confirm('Переродитись? Ви втратите монети, силу кліка, бусти та героїв, але отримаєте ' + g + ' корон (+' + g * 2 + '% до доходу назавжди).')) return;
+  const m = meta(); m.crowns += g; m.rebirths++;
+  S.coins = 0; S.clickLvl = 1; S.cards = {_meta:m};
+  upSel = new Set(); upTarget = null; dirty = true; save(true); render();
+  alert('Переродження завершено! Ваші корони: ' + m.crowns + ' 👑');
+});
+document.addEventListener('click', e => {
+  const sl = e.target.closest('[data-sell]'), cl = e.target.closest('[data-claim]');
+  if (sl && !upBusy){
+    const c = ALL.find(x => x.id === sl.dataset.sell); if (!c || !S.cards[c.id]) return;
+    const v = sellVal(c);
+    if (!confirm('Продати «' + c.name + '» за ' + fmt(v) + ' монет?')) return;
+    delete S.cards[c.id]; S.coins += v; meta().sold++; dirty = true; render();
+  }
+  if (cl){
+    const it = ITEMS.find(x => x.id === cl.dataset.claim), m = meta();
+    if (!it || m.claimed[it.id] || it.cur() < it.max) return;
+    m.claimed[it.id] = true; S.coins += it.coins || 0; m.crowns += it.crowns || 0; dirty = true; render();
+  }
 });
 
 function renderChips(){
