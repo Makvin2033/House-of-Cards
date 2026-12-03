@@ -114,14 +114,10 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
 
   <div id="auth" class="hide">
     <h1>Картковий будинок</h1>
-    <div class="atabs" role="tablist">
-      <button data-m="login" class="on">Вхід</button><button data-m="reg">Реєстрація</button><button data-m="guest">Гість</button>
-    </div>
-    <p class="sub" id="aHint"></p>
-    <input id="nick" maxlength="16" autocomplete="username">
-    <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password">
+    <p class="sub">Придумайте нікнейм, і ви потрапите в рейтинг гравців. Пароль не потрібен.</p>
+    <input id="nick" maxlength="16" placeholder="Нікнейм (3-16 символів)" autocomplete="off">
     <p class="err" id="err"></p>
-    <button class="btn" id="go" style="width:100%"></button>
+    <button class="btn" id="go" style="width:100%">Почати гру</button>
   </div>
 
   <div id="app" class="hide">
@@ -239,14 +235,6 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);bac
         <div class="kv"><span>Переродження</span><b id="meReb"></b></div>
         <div class="kv" style="border:0"><span>Місце в рейтингу</span><b id="mePlace">…</b></div>
       </div>
-      <div class="list hide" id="linkBox" style="padding:14px 16px;margin-top:14px">
-        <b>Додайте логін і пароль</b>
-        <p class="sub" style="margin:4px 0 0">Тоді ви зможете заходити в цей профіль з будь-якого пристрою.</p>
-        <input id="lkLogin" placeholder="Логін (латиниця, цифри, _)" maxlength="16" autocomplete="username">
-        <input id="lkPass" type="password" placeholder="Пароль (від 6 символів)" autocomplete="new-password">
-        <p class="err" id="lkErr"></p>
-        <button class="btn" id="lkGo">Зберегти</button>
-      </div>
       <button class="link" id="logout">Вийти й видалити цей профіль</button>
     </section>
   </div>
@@ -316,52 +304,19 @@ function loadOld(){
   return {coins:0, clickLvl:1, cards:{}};
 }
 function showAuth(){ $('auth').classList.remove('hide'); $('app').classList.add('hide'); }
-let aMode = 'login';
-const mailOf = l => l.toLowerCase() + '@houseofcards.app';
-const LOGIN_RE = /^[A-Za-z0-9_]{3,16}$/;
-const LOGIN_HINT = 'Логін: 3-16 символів, лише латинські літери, цифри та _';
-function setMode(m){
-  aMode = m;
-  document.querySelectorAll('.atabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  $('pass').classList.toggle('hide', m === 'guest');
-  $('pass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
-  $('nick').placeholder = m === 'guest' ? 'Нікнейм (3-16 символів)' : 'Логін (латиниця, цифри, _)';
-  $('go').textContent = m === 'login' ? 'Увійти' : m === 'reg' ? 'Створити акаунт' : 'Грати як гість';
-  $('aHint').textContent = m === 'login' ? 'Увійдіть зі своїм логіном і паролем.'
-    : m === 'reg' ? 'Створіть акаунт, щоб заходити з будь-якого пристрою. Логін стане вашим іменем у рейтингу.'
-    : 'Лише нікнейм, без пароля. Профіль зберігається в цьому браузері.';
-  $('err').textContent = '';
-}
 async function makeProfile(nick){
   const old = loadOld();
   return sb.from('profiles').insert({id:user.id, username:nick, coins:old.coins, click_lvl:old.clickLvl, cards:old.cards}).select().single();
 }
 async function submit(){
-  const err = $('err'), btn = $('go'), nick = $('nick').value.trim(), pass = $('pass').value;
+  const err = $('err'), btn = $('go'), nick = $('nick').value.trim();
   err.textContent = '';
-  if (aMode === 'guest' && (nick.length < 3 || nick.length > 16)){ err.textContent = 'Нікнейм має містити від 3 до 16 символів'; return; }
-  if (aMode !== 'guest'){
-    if (!LOGIN_RE.test(nick)){ err.textContent = LOGIN_HINT; return; }
-    if (pass.length < 6){ err.textContent = 'Пароль має містити щонайменше 6 символів'; return; }
-  }
+  if (nick.length < 3 || nick.length > 16){ err.textContent = 'Нікнейм має містити від 3 до 16 символів'; return; }
   btn.disabled = true;
   try {
-    if (aMode === 'guest'){
-      if (!user){
-        const {data, error} = await sb.auth.signInAnonymously();
-        if (error){ err.textContent = 'Не вдалося увійти: ' + error.message; return; }
-        user = data.user;
-      }
-    } else if (aMode === 'reg'){
-      const {data:ex} = await sb.from('profiles').select('id').ilike('username', nick.replace(/_/g, '\\_')).limit(1);
-      if (ex && ex.length){ err.textContent = 'Цей логін уже зайнятий'; return; }
-      const {data, error} = await sb.auth.signUp({email: mailOf(nick), password: pass});
-      if (error){ err.textContent = /registered|exists/i.test(error.message) ? 'Цей логін уже зайнятий' : 'Помилка: ' + error.message; return; }
-      if (!data.session){ err.textContent = 'Сервер чекає підтвердження пошти. Вимкніть Confirm email у налаштуваннях Supabase.'; return; }
-      user = data.user;
-    } else {
-      const {data, error} = await sb.auth.signInWithPassword({email: mailOf(nick), password: pass});
-      if (error){ err.textContent = 'Невірний логін або пароль'; return; }
+    if (!user){
+      const {data, error} = await sb.auth.signInAnonymously();
+      if (error){ err.textContent = 'Не вдалося увійти: ' + error.message; return; }
       user = data.user;
     }
     let {data:p} = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -488,8 +443,6 @@ async function loadRating(){
 }
 async function loadCabinet(){
   $('meName').textContent = name;
-  $('linkBox').classList.toggle('hide', !user.is_anonymous);
-  $('logout').textContent = user.is_anonymous ? 'Вийти й видалити цей профіль' : 'Вийти';
   $('meCoins').textContent = fmt(S.coins) + ' 🪙';
   $('meInc').textContent = fmt(perSec()) + ' монет/сек';
   $('meLvl').textContent = S.clickLvl;
@@ -507,25 +460,7 @@ $('logout').addEventListener('click', async () => {
   await save(true); await sb.auth.signOut(); location.reload();
 });
 $('go').addEventListener('click', submit);
-['nick', 'pass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
-document.querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
-setMode('login');
-$('lkGo').addEventListener('click', async () => {
-  const l = $('lkLogin').value.trim(), p = $('lkPass').value, e = $('lkErr'), btn = $('lkGo');
-  e.textContent = '';
-  if (!LOGIN_RE.test(l)){ e.textContent = LOGIN_HINT; return; }
-  if (p.length < 6){ e.textContent = 'Пароль має містити щонайменше 6 символів'; return; }
-  btn.disabled = true;
-  try {
-    const r1 = await sb.auth.updateUser({email: mailOf(l)});
-    if (r1.error){ e.textContent = /registered|exists/i.test(r1.error.message) ? 'Цей логін уже зайнятий' : 'Помилка: ' + r1.error.message; return; }
-    const r2 = await sb.auth.updateUser({password: p});
-    if (r2.error){ e.textContent = 'Помилка: ' + r2.error.message; return; }
-    const {data} = await sb.auth.getUser(); user = data.user;
-    if (user.is_anonymous) e.textContent = 'Збережено, але сервер чекає підтвердження пошти. Вимкніть Confirm email у Supabase.';
-    else { alert('Готово! Тепер заходьте з логіном ' + l); loadCabinet(); }
-  } finally { btn.disabled = false; }
-});
+$('nick').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 /* ---------- Апгрейд героїв ---------- */
 let upSel = new Set(), upTarget = null, upBusy = false, ang = 0;
 const heroById = id => HEROES.find(h => h.id === id);
